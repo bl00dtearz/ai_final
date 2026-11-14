@@ -36,14 +36,14 @@ def _connect() -> sqlite3.Connection:
     return conn
 
 
-def save_game(state: GameState, cost_usd: float = 0.0) -> None:
+def save_game(state: GameState) -> None:
     now = time.time()
     with closing(_connect()) as conn, conn:
         conn.execute(
             "INSERT INTO games (id, state_json, cost_usd, created_at, updated_at) VALUES (?,?,?,?,?) "
             "ON CONFLICT(id) DO UPDATE SET state_json=excluded.state_json, "
             "cost_usd=excluded.cost_usd, updated_at=excluded.updated_at",
-            (state.id, state.model_dump_json(), cost_usd, now, now))
+            (state.id, state.model_dump_json(), state.cost_usd, now, now))
 
 
 def load_game(game_id: str) -> GameState | None:

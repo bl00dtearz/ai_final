@@ -51,6 +51,7 @@ class GameState(BaseModel):
     evidence_found: list[str]
     suspects: dict[str, SuspectState]
     accusation: AccusationResult | None = None
+    cost_usd: float = 0.0  # LLM cost of this game so far
 
     @property
     def finished(self) -> bool:
@@ -238,4 +239,5 @@ def public_view(case: Case, state: GameState) -> dict:
         "evidence_found": [case.evidence_item(e).model_dump() for e in state.evidence_found],
         "motives": [m.model_dump() for m in case.motives],
         "accusation": state.accusation.model_dump() if state.accusation else None,
+        "cost_usd": round(state.cost_usd, 6),
     }
