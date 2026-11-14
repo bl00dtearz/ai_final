@@ -1,0 +1,27 @@
+# DECISIONS.md
+
+A log of choices made during the project, why they were made and what went wrong.
+
+## 2026-11-14 — Python 3.14 instead of 3.12
+- **Decision:** use Python 3.14, which is already installed, instead of 3.12 as CLAUDE.md originally said.
+- **Why:** 3.12 is not installed on the dev machine. FastAPI, Pydantic v2, openai and pytest all install and run on 3.14. CLAUDE.md was updated to match.
+
+## 2026-11-14 — E2 is revealed by Juno's secret S1 (checkpoint)
+- **Decision:** a secret can have an optional `reveals_evidence: [ids]` field. When S1 (Juno admits she was there and heard a man's voice from the archive) unlocks, E2 (the control-room tape) is added to the player's evidence.
+- **Why:** PLAN.md has Otto reveal the tape, but Otto isn't in the checkpoint. This keeps E2 earned through interrogation rather than handed out at the start. When Otto arrives in week 2 we can decide whether he also reveals it.
+
+## 2026-11-14 — Full case file, checkpoint subset in config
+- **Decision:** `cases/case_01_last_take.json` holds all 4 suspects and E1–E5. `backend/app/config.py: CHECKPOINT` limits the game to Juno, Silas, E1 and E2.
+- **Why:** the case file is the source of truth and validation can check the whole story (e.g. `key_evidence_ids` = E2, E3). Moving to the full case in week 2 is just a config change.
+
+## 2026-11-14 — OpenRouter + mock LLM mode
+- **Decision:** call OpenRouter through the OpenAI-compatible SDK. `LLM_MODE=mock|real`, default `mock`, where mock returns canned in-character JSON without any network call.
+- **Why:** the free OpenRouter tier allows about 50 requests/day. UI work and tests must not spend that quota.
+
+## 2026-11-14 — Free-model robustness
+- **Decision:** parse the suspect's JSON defensively (one retry, then use the raw text as the reply with no claims). A 429 or provider error returns a friendly in-game message and does not spend a question.
+- **Why:** free models sometimes return broken JSON and hit rate limits. The game should never crash or charge the player for a provider failure.
+
+## 2026-11-14 — Minimal frontend before the styled scene
+- **Decision:** build a plain, working end-to-end UI first and commit it, then do the styled scene.
+- **Why:** checkpoint safety. If time runs out, a working game is better than half a pretty one.

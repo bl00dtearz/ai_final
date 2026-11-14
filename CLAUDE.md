@@ -24,7 +24,7 @@ Read `PLAN.md` before any task. It holds the scope, milestones, architecture, th
 
 ## Stack
 
-- Backend: Python 3.12, FastAPI, Pydantic v2, python-dotenv, SQLite (sessions), pytest.
+- Backend: Python 3.14 (see DECISIONS.md), FastAPI, Pydantic v2, python-dotenv, SQLite (sessions), pytest.
 - LLM: provider-agnostic wrapper. Default: an OpenAI-compatible API (works with OpenRouter) configured by `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `JUDGE_MODEL` in `.env`. Use prompt caching where the provider supports it.
 - Frontend: React + TypeScript + Vite, Framer Motion (animation), Howler.js (audio). Plain CSS modules or vanilla-extract; **no component library that gives a generic look** (no shadcn, MUI, Bootstrap, default Tailwind UI kits).
 - One command each to run backend, frontend, tests and eval; document them in `README.md`.
