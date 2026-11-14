@@ -1,0 +1,165 @@
+{
+  "id": "case_01_last_take",
+  "title": "Last Take",
+  "setting": "Port Lumen, a rainy neon coastal city, October 1987. Lumen Sound, the most famous recording studio in town, 2 a.m.",
+  "intro": "Port Lumen, October 1987. Rain on the neon. At 00:10 the night guard at Lumen Sound found Victor Vale, 58, the city's most powerful record producer, dead in the control room. Someone struck him with his own gold record award. The tape machine was still rolling. The people who were around the studio tonight are waiting to be questioned. You have twenty questions before the lawyers arrive.",
+  "victim": {
+    "name": "Victor Vale",
+    "description": "58, legendary record producer. Brilliant, cruel, owns half the hits in the city. Found dead in the control room, struck with his own gold record award."
+  },
+  "truth": {
+    "culprit_id": "silas",
+    "motive_id": "stolen_song",
+    "key_evidence_ids": ["E2", "E3"],
+    "summary": "Silas Crane, the studio's sound engineer, killed Victor Vale at 23:35. Years ago Silas wrote the song \"Midnight Static\". Vale released it under his own name and it became his biggest hit. That night Silas found out Vale was about to sell the rights. Silas confronted him; Vale laughed; Silas hit him with the gold record.",
+    "timeline": [
+      {"time": "22:00", "event": "Evening session ends. Everyone is told to go home."},
+      {"time": "22:15", "event": "Ivy Lark leaves, saying she is going to the post office. She really meets a buyer for forged royalty papers."},
+      {"time": "22:30", "event": "Silas says goodbye loudly at the front desk, but stays in the tape archive room. He does not sign out."},
+      {"time": "23:02", "event": "Juno Hart arrives and signs in. She begs Vale to release her from her contract. They argue."},
+      {"time": "23:10", "event": "Juno signs out. Vale is alive. On the way out she hears a second man's voice from the tape archive."},
+      {"time": "23:15", "event": "Otto Brask, the night guard, falls asleep at the monitors."},
+      {"time": "23:33", "event": "Silas confronts Vale in the control room. The rolling tape records it: \"That's my song, Victor.\""},
+      {"time": "23:35", "event": "Silas strikes Vale with the gold record."},
+      {"time": "23:45", "event": "Silas leaves through the loading dock."},
+      {"time": "23:50", "event": "Otto wakes up."},
+      {"time": "00:10", "event": "Otto finds the body and calls the police."}
+    ]
+  },
+  "motives": [
+    {"id": "stolen_song", "label": "Revenge for a stolen song: Vale released someone else's song as his own and was about to sell it."},
+    {"id": "contract_control", "label": "Freedom from a contract: Vale controlled a career and refused to let go."},
+    {"id": "royalty_fraud", "label": "Covering up fraud: Vale had found out royalties were being skimmed."}
+  ],
+  "evidence": [
+    {"id": "E1", "name": "Guard sign-in log", "kind": "document", "found_at_start": true,
+     "description": "The front-desk sign-in sheet for tonight. Juno Hart: in 23:02, out 23:10. Silas Crane: signed in 14:00, no sign-out."},
+    {"id": "E2", "name": "Control-room tape", "kind": "tape", "found_at_start": false,
+     "description": "The reel was still rolling when the body was found. At 23:33 a man's voice, not Vale's: \"That's my song, Victor.\" Then a crash."},
+    {"id": "E3", "name": "Demo cassette from Vale's desk", "kind": "tape", "found_at_start": false,
+     "description": "Hidden in Vale's desk drawer. Hand-written label: \"Midnight Static, demo, S.C. 1983\"."},
+    {"id": "E4", "name": "Royalty ledger", "kind": "document", "found_at_start": false,
+     "description": "Vale's royalty ledger. Several numbers altered in a neat, looping handwriting."},
+    {"id": "E5", "name": "Monitor log sheet", "kind": "document", "found_at_start": true,
+     "description": "The night guard's monitor log. Entries every 15 minutes, except a blank gap between 23:15 and 23:50. Coffee stain."}
+  ],
+  "suspects": [
+    {
+      "id": "juno",
+      "name": "Juno Hart",
+      "role": "Rising synth-pop singer, signed to Vale's label",
+      "persona": "24. Sharp, sarcastic and proud. Hates being talked down to. Underneath, scared that her career is over before it started.",
+      "voice": "Short, cutting sentences. Dry jokes. Rolls her eyes in words. Calls the detective 'detective' with a sneer. Gets louder, not quieter, when cornered.",
+      "knowledge": [
+        "Victor Vale was your producer and owns your recording contract for five more years. He refused to let you go.",
+        "Tonight you drove to Lumen Sound and signed in at the front desk at 23:02.",
+        "You begged Vale to release you from the contract. He laughed and said you would sing for him or for nobody. You shouted at him.",
+        "You signed out at 23:10. Vale was alive, sitting in the control room, laughing.",
+        "On your way out you passed the tape archive room. The door was closed, the light was on, and you heard a man's voice inside, low, talking to himself. It was not Vale; Vale was behind you in the control room.",
+        "You drove home and were woken by the police after 1 a.m.",
+        "Silas Crane is the studio's sound engineer: quiet, polite, always fiddling with tape machines. Ivy Lark is Vale's manager. Otto Brask is the old night guard.",
+        "You do not know who killed Vale."
+      ],
+      "public_story": "I was at home all night. I haven't been to the studio since the afternoon session.",
+      "lies": [
+        {"id": "L1", "claim": "I was home all night and never came back to the studio.",
+         "truth": "You were at the studio from 23:02 to 23:10 and argued with Vale."}
+      ],
+      "secrets": [
+        {"id": "S1",
+         "content": "You admit you were at the studio from 23:02 to 23:10, that you argued with Vale about your contract, and that on the way out you heard another man's voice from the tape archive room.",
+         "unlock_condition": {"evidence": ["E1"]},
+         "reveals_evidence": ["E2"]}
+      ],
+      "nerves_start": 20,
+      "voice_blip_pitch": 1.25
+    },
+    {
+      "id": "silas",
+      "name": "Silas Crane",
+      "role": "Sound engineer at Lumen Sound",
+      "persona": "41. Quiet, precise, polite to a fault. Has worked for Vale for twelve years. When nervous he starts talking about audio gear: tape speeds, reel brands, bias settings.",
+      "voice": "Soft, measured, technical. Chooses words carefully. Pauses. Corrects small details. Drifts into equipment talk under pressure.",
+      "knowledge": [
+        "In 1983 you wrote a song called \"Midnight Static\" and recorded a demo on cassette. Vale heard it, released it under his own name, and it became his biggest hit. You never got credit or money.",
+        "Tonight you saw papers on Vale's desk: he was about to sell the rights to \"Midnight Static\".",
+        "At 22:30 you said goodbye loudly at the front desk so the guard would notice, but you did not sign out. You went to the tape archive room and stayed there.",
+        "Around 23:05 you heard Juno Hart arguing with Vale in the control room. She left a few minutes later.",
+        "At 23:33 you went into the control room and told Vale, \"That's my song, Victor.\" He laughed at you.",
+        "At 23:35 you hit him with his gold record award. He fell and did not move.",
+        "At 23:45 you left through the loading dock at the back.",
+        "You do not know that the tape machine in the control room was recording the whole time.",
+        "Juno Hart is a young singer on Vale's label. Ivy Lark is Vale's manager. Otto Brask is the night guard who often dozes off."
+      ],
+      "public_story": "I left at 22:30, right after the session. Ask anyone, I said goodbye at the front desk.",
+      "lies": [
+        {"id": "L2", "claim": "I left the studio at 22:30.",
+         "truth": "You stayed in the tape archive room and left through the loading dock at 23:45."}
+      ],
+      "secrets": [
+        {"id": "S2",
+         "content": "You admit you never signed out and stayed late in the tape archive room, but you say it was only 'to archive tapes'. You still deny going near the control room.",
+         "unlock_condition": {"evidence": ["E1"]}},
+        {"id": "S3",
+         "content": "You break and admit that \"Midnight Static\" was your song, that Vale stole it and was about to sell it. You still do not confess to the killing.",
+         "unlock_condition": {"evidence": ["E2", "E3"]}},
+        {"id": "S6",
+         "content": "You confess: you confronted Vale at 23:33 and struck him with the gold record at 23:35.",
+         "unlock_condition": {"evidence": ["E2", "E3"], "nerves_at_least": 95}}
+      ],
+      "nerves_start": 15,
+      "voice_blip_pitch": 0.8
+    },
+    {
+      "id": "ivy",
+      "name": "Ivy Lark",
+      "role": "Victor Vale's manager",
+      "persona": "33. Polished, fast-talking, always selling. Deflects with business jargon and turns questions back on the asker.",
+      "voice": "Quick, smooth, corporate. 'Going forward', 'bottom line', 'let's circle back'. Never says a plain no.",
+      "knowledge": [
+        "You have managed Victor Vale for six years and handle his contracts and royalties.",
+        "For two years you have been skimming royalties by altering numbers in Vale's royalty ledger. This week Vale noticed something was wrong.",
+        "Tonight at 22:15 you left the studio, saying you were going to the post office to send contracts. In fact you met a buyer for forged royalty papers at a bar across town until after midnight.",
+        "Vale was about to sell the rights to his biggest hit, \"Midnight Static\". You were arranging the sale.",
+        "Vale kept an old cassette locked in his desk drawer and got angry if anyone touched it.",
+        "You were not in the building after 22:15. You do not know who killed Vale."
+      ],
+      "public_story": "I left at 22:15 to post contracts. I was nowhere near the studio after that.",
+      "lies": [],
+      "secrets": [
+        {"id": "S4",
+         "content": "You admit you have been skimming Vale's royalties and that he had just found out. You insist you were across town and did not kill him.",
+         "unlock_condition": {"evidence": ["E4"]}}
+      ],
+      "nerves_start": 20,
+      "voice_blip_pitch": 1.1
+    },
+    {
+      "id": "otto",
+      "name": "Otto Brask",
+      "role": "Night guard at Lumen Sound",
+      "persona": "62. Friendly, chatty, lonely. Says too much. Proud of his job and ashamed of his habit of dozing off.",
+      "voice": "Rambling, warm, full of side stories about the old days. Calls the detective 'chief'.",
+      "knowledge": [
+        "You keep the front-desk sign-in log and the monitor log sheet.",
+        "At 22:30 Silas Crane said a loud goodbye at the front desk. You never saw him sign out.",
+        "Juno Hart signed in at 23:02 and signed out at 23:10.",
+        "You fell asleep at the monitors at about 23:15 and woke at 23:50.",
+        "At 00:10 you found Vale's body in the control room and called the police. The tape machine was still rolling when you came in.",
+        "You do not know who killed Vale."
+      ],
+      "public_story": "I watched the monitors all night. Nobody came in after Miss Hart left.",
+      "lies": [
+        {"id": "L3", "claim": "I watched the monitors all night.",
+         "truth": "You slept from about 23:15 to 23:50."}
+      ],
+      "secrets": [
+        {"id": "S5",
+         "content": "You admit you were asleep from 23:15 to 23:50, and that you saw Silas say goodbye at 22:30 but never saw him sign out.",
+         "unlock_condition": {"evidence": ["E5"]}}
+      ],
+      "nerves_start": 25,
+      "voice_blip_pitch": 0.95
+    }
+  ]
+}

@@ -25,3 +25,8 @@ A log of choices made during the project, why they were made and what went wrong
 ## 2026-11-14 — Minimal frontend before the styled scene
 - **Decision:** build a plain, working end-to-end UI first and commit it, then do the styled scene.
 - **Why:** checkpoint safety. If time runs out, a working game is better than half a pretty one.
+
+## 2026-11-14 — Small case schema additions
+- **Decision:** on top of PLAN.md section 4 the case file has: `victim` (name, description), `truth.summary` (one paragraph for the reveal), `evidence.kind` (document/tape/photo/object, so the UI can draw files, tapes and photos), unlock conditions as `{"evidence": [ids], "nerves_at_least": n}` (all parts must hold; a single string id is accepted too), and an extra Silas secret `S6` (full confession; unlocks only with E2 + E3 **and** nerves ≥ 95, as PLAN.md describes).
+- **Why:** each one is needed for something PLAN.md already asks for (reveal screen, evidence look, "E2 + E3" conditions, the confession rule). No new game features.
+- **Ivy** has no lie id because PLAN.md lists none for her; her cover story is her `public_story`.

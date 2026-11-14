@@ -1,0 +1,156 @@
+"""Pydantic v2 models for the case file (PLAN.md section 4) and API payloads.
+
+The case file is validated at load time: every id referenced anywhere must exist.
+"""
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+# ---------- Case file ----------
+
+
+class TimelineEntry(BaseModel):
+    time: str
+    event: str
+
+
+class Truth(BaseModel):
+    """Full truth. Used ONLY by the judge and the accusation check, never by suspects."""
+    culprit_id: str
+    motive_id: str
+    key_evidence_ids: list[str] = Field(min_length=1)
+    summary: str
+    timeline: list[TimelineEntry]
+
+
+class Motive(BaseModel):
+    id: str
+    label: str
+
+
+class Evidence(BaseModel):
+    id: str
+    name: str
+    kind: Literal["document", "tape", "photo", "object"] = "document"
+    description: str
+    found_at_start: bool = False
+
+
+class UnlockCondition(BaseModel):
+    """All listed parts must hold: every evidence id was presented to this suspect,
+    and (if set) the suspect's nerves are at least the threshold."""
+    evidence: list[str] = Field(default_factory=list)
+    nerves_at_least: int | None = Field(default=None, ge=0, le=100)
+
+    @field_validator("evidence", mode="before")
+    @classmethod
+    def _single_to_list(cls, v):
+        # PLAN.md writes {"evidence": "E1"}; accept a single id too.
+        return [v] if isinstance(v, str) else v
+
+    @model_validator(mode="after")
+    def _not_empty(self):
+        if not self.evidence and self.nerves_at_least is None:
+            raise ValueError("unlock_condition needs evidence and/or nerves_at_least")
+        return self
+
+
+class Lie(BaseModel):
+    id: str
+    claim: str
+    truth: str
+
+
+class Secret(BaseModel):
+    id: str
+    content: str
+    unlock_condition: UnlockCondition
+    reveals_evidence: list[str] = Field(default_factory=list)
+
+
+class Suspect(BaseModel):
+    id: str
+    name: str
+    role: str
+    persona: str
+    voice: str
+    knowledge: list[str]
+    public_story: str
+    lies: list[Lie] = Field(default_factory=list)
+    secrets: list[Secret] = Field(default_factory=list)
+    nerves_start: int = Field(ge=0, le=100)
+    voice_blip_pitch: float = 1.0
+
+
+class Victim(BaseModel):
+    name: str
+    description: str
+
+
+class Case(BaseModel):
+    id: str
+    title: str
+    setting: str
+    intro: str
+    victim: Victim
+    truth: Truth
+    motives: list[Motive]
+    evidence: list[Evidence]
+    suspects: list[Suspect]
+
+    @model_validator(mode="after")
+    def _check_references(self):
+        suspect_ids = [s.id for s in self.suspects]
+        evidence_ids = [e.id for e in self.evidence]
+        motive_ids = [m.id for m in self.motives]
+        for label, ids in (("suspect", suspect_ids), ("evidence", evidence_ids), ("motive", motive_ids)):
+            if len(ids) != len(set(ids)):
+                raise ValueError(f"duplicate {label} id")
+
+        if self.truth.culprit_id not in suspect_ids:
+            raise ValueError(f"truth.culprit_id {self.truth.culprit_id!r} is not a suspect")
+        if self.truth.motive_id not in motive_ids:
+            raise ValueError(f"truth.motive_id {self.truth.motive_id!r} is not a motive")
+        for eid in self.truth.key_evidence_ids:
+            if eid not in evidence_ids:
+                raise ValueError(f"truth.key_evidence_ids: unknown evidence {eid!r}")
+
+        item_ids: list[str] = []
+        for s in self.suspects:
+            item_ids += [lie.id for lie in s.lies] + [sec.id for sec in s.secrets]
+            for sec in s.secrets:
+                for eid in sec.unlock_condition.evidence + sec.reveals_evidence:
+                    if eid not in evidence_ids:
+                        raise ValueError(f"secret {sec.id}: unknown evidence {eid!r}")
+        if len(item_ids) != len(set(item_ids)):
+            raise ValueError("duplicate lie/secret id")
+        return self
+
+    def suspect(self, suspect_id: str) -> Suspect:
+        return next(s for s in self.suspects if s.id == suspect_id)
+
+    def evidence_item(self, evidence_id: str) -> Evidence:
+        return next(e for e in self.evidence if e.id == evidence_id)
+
+
+# ---------- API payloads ----------
+
+
+class NewGameRequest(BaseModel):
+    case_id: str = "case_01_last_take"
+
+
+class AskRequest(BaseModel):
+    suspect_id: str
+    text: str = Field(min_length=1, max_length=500)
+
+
+class PresentRequest(BaseModel):
+    suspect_id: str
+    evidence_id: str
+
+
+class AccuseRequest(BaseModel):
+    culprit_id: str
+    motive_id: str
+    evidence_id: str
