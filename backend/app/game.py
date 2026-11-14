@@ -1,0 +1,241 @@
+"""Game state and rules (CLAUDE.md "Game rules"). Everything here is enforced
+server-side, and this module has no LLM calls and no I/O, so it is easy to test.
+
+Flow for one ask/present (see main.py):
+  copy state -> spend question -> nerves -> unlocks -> build suspect slice -> LLM
+  -> if the LLM fails, the copy is thrown away (no question spent).
+"""
+import uuid
+
+from pydantic import BaseModel, Field
+
+from .config import CHECKPOINT, MAX_QUESTIONS
+from .models import Case, Secret
+
+# Nerves bumps (week 2 adds pressure detection and caught-lie bumps).
+NERVES_PER_QUESTION = 5
+NERVES_RELEVANT_EVIDENCE = 15
+NERVES_OTHER_EVIDENCE = 2
+
+# Accusation score parts (sum = 100).
+SCORE_CULPRIT, SCORE_MOTIVE, SCORE_EVIDENCE = 60, 20, 20
+
+
+class RuleError(Exception):
+    """A move the rules don't allow. `status` is the HTTP status main.py returns."""
+
+    def __init__(self, message: str, status: int = 409):
+        super().__init__(message)
+        self.status = status
+
+
+class SuspectState(BaseModel):
+    nerves: int
+    presented: list[str] = Field(default_factory=list)  # evidence shown to this suspect
+    unlocked: list[str] = Field(default_factory=list)   # secret ids
+
+
+class AccusationResult(BaseModel):
+    correct: bool
+    culprit_correct: bool
+    motive_correct: bool
+    evidence_correct: bool
+    score: int
+    reveal: dict
+
+
+class GameState(BaseModel):
+    id: str
+    case_id: str
+    questions_left: int
+    evidence_found: list[str]
+    suspects: dict[str, SuspectState]
+    accusation: AccusationResult | None = None
+
+    @property
+    def finished(self) -> bool:
+        return self.accusation is not None
+
+
+# ---------- helpers ----------
+
+def active_suspect_ids(case: Case) -> list[str]:
+    return [s.id for s in case.suspects if s.id in CHECKPOINT["active_suspects"]]
+
+
+def active_evidence_ids(case: Case) -> list[str]:
+    return [e.id for e in case.evidence if e.id in CHECKPOINT["active_evidence"]]
+
+
+def emotion_for(nerves: int) -> str:
+    """calm < 30 <= nervous < 60 <= angry < 85 <= broken"""
+    if nerves < 30:
+        return "calm"
+    if nerves < 60:
+        return "nervous"
+    if nerves < 85:
+        return "angry"
+    return "broken"
+
+
+def _clamp(n: int) -> int:
+    return max(0, min(100, n))
+
+
+# ---------- creating a game ----------
+
+def new_game(case: Case) -> GameState:
+    active_ev = active_evidence_ids(case)
+    return GameState(
+        id=uuid.uuid4().hex,
+        case_id=case.id,
+        questions_left=MAX_QUESTIONS,
+        evidence_found=[e.id for e in case.evidence if e.found_at_start and e.id in active_ev],
+        suspects={sid: SuspectState(nerves=case.suspect(sid).nerves_start)
+                  for sid in active_suspect_ids(case)},
+    )
+
+
+# ---------- moves ----------
+
+def _check_move(state: GameState, case: Case, suspect_id: str) -> None:
+    if state.finished:
+        raise RuleError("The case is closed.")
+    if suspect_id not in state.suspects:
+        raise RuleError(f"Unknown suspect {suspect_id!r}", status=400)
+    if state.questions_left <= 0:
+        raise RuleError("No questions left. Time to make your accusation.")
+
+
+def ask(state: GameState, case: Case, suspect_id: str) -> list[str]:
+    """Apply the rule effects of a question. Returns newly unlocked secret ids."""
+    _check_move(state, case, suspect_id)
+    state.questions_left -= 1
+    s = state.suspects[suspect_id]
+    s.nerves = _clamp(s.nerves + NERVES_PER_QUESTION)
+    return check_unlocks(state, case, suspect_id)
+
+
+def present(state: GameState, case: Case, suspect_id: str, evidence_id: str) -> list[str]:
+    """Present evidence (costs 1 question). Returns newly unlocked secret ids."""
+    _check_move(state, case, suspect_id)
+    if evidence_id not in state.evidence_found:
+        raise RuleError(f"You don't have evidence {evidence_id!r}", status=400)
+    state.questions_left -= 1
+    s = state.suspects[suspect_id]
+    if evidence_id not in s.presented:
+        s.presented.append(evidence_id)
+    relevant = any(evidence_id in sec.unlock_condition.evidence
+                   for sec in case.suspect(suspect_id).secrets)
+    s.nerves = _clamp(s.nerves + (NERVES_RELEVANT_EVIDENCE if relevant else NERVES_OTHER_EVIDENCE))
+    return check_unlocks(state, case, suspect_id)
+
+
+def condition_met(secret: Secret, s: SuspectState) -> bool:
+    cond = secret.unlock_condition
+    if not all(e in s.presented for e in cond.evidence):
+        return False
+    if cond.nerves_at_least is not None and s.nerves < cond.nerves_at_least:
+        return False
+    return True
+
+
+def check_unlocks(state: GameState, case: Case, suspect_id: str) -> list[str]:
+    s = state.suspects[suspect_id]
+    active_ev = active_evidence_ids(case)
+    newly = []
+    for sec in case.suspect(suspect_id).secrets:
+        if sec.id not in s.unlocked and condition_met(sec, s):
+            s.unlocked.append(sec.id)
+            newly.append(sec.id)
+            for eid in sec.reveals_evidence:
+                if eid in active_ev and eid not in state.evidence_found:
+                    state.evidence_found.append(eid)
+    return newly
+
+
+# ---------- what one suspect is allowed to know ----------
+
+def suspect_slice(case: Case, state: GameState, suspect_id: str) -> dict:
+    """The ONLY case data a suspect agent sees (CLAUDE.md hard rule).
+    Never includes case.truth, locked secrets, or other suspects' private data."""
+    sus = case.suspect(suspect_id)
+    s = state.suspects[suspect_id]
+    return {
+        "name": sus.name,
+        "role": sus.role,
+        "persona": sus.persona,
+        "voice": sus.voice,
+        "setting": case.setting,
+        "victim": case.victim.model_dump(),
+        "knowledge": list(sus.knowledge),
+        "public_story": sus.public_story,
+        "lies": [lie.model_dump() for lie in sus.lies],
+        "unlocked_secrets": [sec.content for sec in sus.secrets if sec.id in s.unlocked],
+        "presented_evidence": [case.evidence_item(e).model_dump(include={"name", "description"})
+                               for e in s.presented],
+        "others": [{"name": o.name, "role": o.role} for o in case.suspects if o.id != suspect_id],
+        "nerves": s.nerves,
+        "emotion": emotion_for(s.nerves),
+    }
+
+
+# ---------- accusation ----------
+
+def accuse(state: GameState, case: Case, culprit_id: str, motive_id: str,
+           evidence_id: str) -> AccusationResult:
+    if state.finished:
+        raise RuleError("You already made your accusation.")
+    if culprit_id not in state.suspects:
+        raise RuleError(f"Unknown suspect {culprit_id!r}", status=400)
+    if motive_id not in {m.id for m in case.motives}:
+        raise RuleError(f"Unknown motive {motive_id!r}", status=400)
+    if evidence_id not in state.evidence_found:
+        raise RuleError(f"You don't have evidence {evidence_id!r}", status=400)
+
+    t = case.truth
+    culprit_ok = culprit_id == t.culprit_id
+    motive_ok = motive_id == t.motive_id
+    evidence_ok = evidence_id in t.key_evidence_ids
+    score = SCORE_CULPRIT * culprit_ok + SCORE_MOTIVE * motive_ok + SCORE_EVIDENCE * evidence_ok
+    culprit = case.suspect(t.culprit_id)
+    result = AccusationResult(
+        correct=culprit_ok and motive_ok and evidence_ok,
+        culprit_correct=culprit_ok,
+        motive_correct=motive_ok,
+        evidence_correct=evidence_ok,
+        score=score,
+        reveal={
+            "culprit": {"id": culprit.id, "name": culprit.name},
+            "motive": next(m.label for m in case.motives if m.id == t.motive_id),
+            "key_evidence": [case.evidence_item(e).name for e in t.key_evidence_ids],
+            "summary": t.summary,
+            "timeline": [e.model_dump() for e in t.timeline],
+        },
+    )
+    state.accusation = result
+    return result
+
+
+# ---------- public view (what the browser gets) ----------
+
+def public_view(case: Case, state: GameState) -> dict:
+    return {
+        "game_id": state.id,
+        "case_id": case.id,
+        "title": case.title,
+        "intro": case.intro,
+        "questions_left": state.questions_left,
+        "max_questions": MAX_QUESTIONS,
+        "suspects": [{
+            "id": sid,
+            "name": case.suspect(sid).name,
+            "role": case.suspect(sid).role,
+            "nerves": st.nerves,
+            "emotion": emotion_for(st.nerves),
+            "voice_blip_pitch": case.suspect(sid).voice_blip_pitch,
+        } for sid, st in state.suspects.items()],
+        "evidence_found": [case.evidence_item(e).model_dump() for e in state.evidence_found],
+        "motives": [m.model_dump() for m in case.motives],
+        "accusation": state.accusation.model_dump() if state.accusation else None,
+    }
