@@ -30,4 +30,4 @@ copy .env.example .env      # then fill in the values; LLM_MODE=mock needs no ke
 
 Backend: FastAPI, Uvicorn, Pydantic v2, python-dotenv, openai (Python SDK, used as an OpenAI-compatible client for OpenRouter), pytest, httpx.
 
-Frontend: React, TypeScript, Vite *(more listed as they are added)*.
+Frontend: React, React DOM, TypeScript, Vite, @vitejs/plugin-react *(more listed as they are added)*.
