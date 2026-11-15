@@ -39,3 +39,14 @@ A log of choices made during the project, why they were made and what went wrong
 - **What went wrong:** the first real call to `nvidia/nemotron-3-ultra-550b-a55b:free` timed out after 45 s. It is a reasoning model that "thinks" before answering. The safety net worked: friendly message, no question spent.
 - **Decision:** `LLM_REASONING` in `.env` (default `off`) is sent as OpenRouter's `reasoning` parameter, and the timeout is now 90 s.
 - **Result:** the next call succeeded (in character, valid JSON on the first try, S1 unlocked, E2 revealed) but took ~148 s, so the free 550B model is too slow for play. Next step: try a smaller/faster free model in `.env`; no code change needed.
+
+## 2026-11-16 — Gated knowledge: the suspect doesn't see what it must hide
+- **What went wrong:** with the fast free model (`nvidia/nemotron-3.5-lightning:free`) Silas answered "Where were you at 23:30?" with "I was in the tape archive", which is his locked secret S2. A stronger prompt ("check every fact before you say it") made it worse: he also leaked leaving through the loading dock (the murder). Small models can't reliably keep a secret they can see.
+- **Decision:** each `knowledge` item can have `revealed_by: <secret id>`. Until that secret unlocks, the fact is **not in the prompt at all**. The truth behind a lie (`lies[].truth`) is no longer sent to the suspect either; it is for the judge only. This is the core rule ("suspects only get their own slice") applied more strictly.
+- **Second fix:** on the turn a secret unlocks, a short stage note is added to the player's message ("this has cornered you; in THIS reply you admit: ..."). Without it the model kept repeating its old lie after the evidence.
+- **Result (real calls):** Silas now denies the archive before E1, and after E1 admits staying in the archive while still denying the control room. Cost: 7 real calls in total for these checks.
+- **Known issue:** the model sometimes mixes English into Russian replies. The EN/RU language switch (next step) will pass the language explicitly.
+
+## 2026-11-16 — EN/RU language switch
+- **Decision:** the player picks English or Russian on the start screen. UI strings and the player-visible texts of the case (intro, evidence, motives, names/roles, reveal) exist in both languages; the suspect is told which language to answer in. The truth used for checking is not duplicated.
+- **Why:** the user plays and defends the project in Russian. This replaces "UI text is English for now" from CLAUDE.md (user's decision).

@@ -94,7 +94,7 @@ def _get_client() -> openai.OpenAI:
 
 
 def chat(messages: list[dict], *, tag: str = "", game_id: str | None = None,
-         model: str | None = None, temperature: float = 0.8) -> LLMResult:
+         model: str | None = None, temperature: float = 0.7) -> LLMResult:
     """Send a chat request. `tag` says who is calling (e.g. "suspect:juno");
     it is used for logs and to pick canned replies in mock mode."""
     s = get_settings()

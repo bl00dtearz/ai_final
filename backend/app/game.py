@@ -169,9 +169,12 @@ def suspect_slice(case: Case, state: GameState, suspect_id: str) -> dict:
         "voice": sus.voice,
         "setting": case.setting,
         "victim": case.victim.model_dump(),
-        "knowledge": list(sus.knowledge),
+        # gated facts appear only after their secret unlocks
+        "knowledge": [k.text for k in sus.knowledge
+                      if k.revealed_by is None or k.revealed_by in s.unlocked],
         "public_story": sus.public_story,
-        "lies": [lie.model_dump() for lie in sus.lies],
+        # only the claim; the truth behind a lie is for the judge, not the suspect
+        "lies": [lie.claim for lie in sus.lies],
         "unlocked_secrets": [sec.content for sec in sus.secrets if sec.id in s.unlocked],
         "presented_evidence": [case.evidence_item(e).model_dump(include={"name", "description"})
                                for e in s.presented],

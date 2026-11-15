@@ -84,8 +84,11 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
     name = case.suspect(suspect_id).name
 
     try:
+        sus = case.suspect(suspect_id)
+        just_unlocked = [sec.content for sec in sus.secrets if sec.id in unlocked]
         r = suspect.respond(sl, history, player_message, suspect_id=suspect_id,
-                            game_id=game_id, evidence_lookup=evidence_lookup)
+                            game_id=game_id, evidence_lookup=evidence_lookup,
+                            just_unlocked=just_unlocked)
     except (llm.LLMRateLimited, llm.LLMError) as e:
         rate_limited = isinstance(e, llm.LLMRateLimited)
         st = state.suspects[suspect_id]

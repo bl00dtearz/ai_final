@@ -108,3 +108,16 @@ def test_mock_mode_end_to_end(case, state):
     r = suspect.respond(game.suspect_slice(case, state, "juno"), [], "hi", suspect_id="juno")
     assert r.parsed_ok and r.reply
     json.dumps(r.__dict__)
+
+
+def test_admission_note_added_on_unlock(monkeypatch, case, state):
+    calls = _scripted_chat(monkeypatch, ['{"reply": "Fine, I stayed.", "claims": []}'])
+    secret = case.suspect("silas").secrets[0].content
+    suspect.respond(game.suspect_slice(case, state, "silas"), [], "Explain this.",
+                    suspect_id="silas", just_unlocked=[secret])
+    last = calls[0][-1]["content"]
+    assert last.startswith("Explain this.") and secret in last and "admit" in last
+
+
+def test_no_admission_note_without_unlock():
+    assert suspect.admission_note([]) == ""

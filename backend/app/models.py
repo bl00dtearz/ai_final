@@ -55,6 +55,13 @@ class UnlockCondition(BaseModel):
         return self
 
 
+class KnowledgeItem(BaseModel):
+    """One fact a suspect knows. If `revealed_by` is set, the fact is NOT in the
+    suspect's prompt until that secret unlocks: a model can't leak what it doesn't see."""
+    text: str
+    revealed_by: str | None = None
+
+
 class Lie(BaseModel):
     id: str
     claim: str
@@ -74,12 +81,26 @@ class Suspect(BaseModel):
     role: str
     persona: str
     voice: str
-    knowledge: list[str]
+    knowledge: list[KnowledgeItem]
     public_story: str
     lies: list[Lie] = Field(default_factory=list)
     secrets: list[Secret] = Field(default_factory=list)
     nerves_start: int = Field(ge=0, le=100)
     voice_blip_pitch: float = 1.0
+
+    @field_validator("knowledge", mode="before")
+    @classmethod
+    def _plain_strings(cls, v):
+        # A plain string is an always-known fact.
+        return [{"text": x} if isinstance(x, str) else x for x in v]
+
+    @model_validator(mode="after")
+    def _gates_are_own_secrets(self):
+        own = {s.id for s in self.secrets}
+        for k in self.knowledge:
+            if k.revealed_by is not None and k.revealed_by not in own:
+                raise ValueError(f"suspect {self.id}: knowledge revealed_by unknown secret {k.revealed_by!r}")
+        return self
 
 
 class Victim(BaseModel):

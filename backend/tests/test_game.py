@@ -106,14 +106,29 @@ def test_suspect_slice_hides_truth_and_locked_secrets(state, case):
     for other in case.suspects:
         if other.id == "juno":
             continue
+        own = {k.text for k in case.suspect("juno").knowledge}
         for fact in other.knowledge:
-            if fact in case.suspect("juno").knowledge:
+            if fact.text in own:
                 continue  # shared lines like "You do not know who killed Vale."
-            assert fact not in sl
+            assert fact.text not in sl
         for sec in other.secrets:
             assert sec.content not in sl
     game.present(state, case, "juno", "E1")
     assert s1 in json.dumps(game.suspect_slice(case, state, "juno"))
+
+
+def test_gated_knowledge_hidden_until_secret_unlocks(state, case):
+    """Silas can't leak that he stayed in the archive: the model never sees it before S2."""
+    archive = "After saying goodbye you went to the tape archive room"
+    murder = "you hit him with his gold record"
+    sl = json.dumps(game.suspect_slice(case, state, "silas"))
+    assert archive not in sl and murder not in sl
+    # lie truths are for the judge only, never for the suspect
+    for lie in case.suspect("silas").lies:
+        assert lie.truth not in sl
+    game.present(state, case, "silas", "E1")  # unlocks S2
+    sl = json.dumps(game.suspect_slice(case, state, "silas"))
+    assert archive in sl and murder not in sl
 
 
 def test_accusation_correct(state, case):

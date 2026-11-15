@@ -38,7 +38,8 @@ def test_single_evidence_string_accepted(raw):
     (lambda r: r["suspects"][0]["secrets"][0]["unlock_condition"].update(evidence=["E9"]), "unknown evidence"),
     (lambda r: r["suspects"][0]["secrets"][0].update(reveals_evidence=["E9"]), "unknown evidence"),
     (lambda r: r["suspects"][1].update(id="juno"), "duplicate suspect"),
-    (lambda r: r["suspects"][1]["secrets"][0].update(id="S1"), "duplicate lie/secret"),
+    (lambda r: r["suspects"][1]["lies"][0].update(id="L1"), "duplicate lie/secret"),
+    (lambda r: r["suspects"][0]["knowledge"].append({"text": "x", "revealed_by": "S2"}), "unknown secret"),
     (lambda r: r["suspects"][0]["secrets"][0].update(unlock_condition={}), "needs evidence"),
 ])
 def test_broken_references_rejected(raw, mutate, message):
