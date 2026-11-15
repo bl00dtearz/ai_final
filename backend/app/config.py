@@ -33,6 +33,7 @@ class Settings:
     llm_model: str
     judge_model: str
     db_path: str
+    llm_reasoning: str = "off"
 
     def __repr__(self) -> str:  # never show the key
         return (f"Settings(llm_mode={self.llm_mode!r}, llm_base_url={self.llm_base_url!r}, "
@@ -50,4 +51,12 @@ def get_settings() -> Settings:
         llm_model=os.getenv("LLM_MODEL", ""),
         judge_model=os.getenv("JUDGE_MODEL", ""),
         db_path=os.getenv("ALIBI_DB", str(REPO_ROOT / "backend" / "alibi.db")),
+        llm_reasoning=_reasoning(),
     )
+
+
+def _reasoning() -> str:
+    v = os.getenv("LLM_REASONING", "off").strip().lower() or "off"
+    if v not in ("off", "low", "medium", "high", "default"):
+        raise ValueError(f"LLM_REASONING must be off|low|medium|high|default, got {v!r}")
+    return v

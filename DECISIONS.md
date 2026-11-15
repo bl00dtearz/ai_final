@@ -34,3 +34,8 @@ A log of choices made during the project, why they were made and what went wrong
 ## 2026-11-14 — No `json_mode` / `response_format` in llm.chat
 - **Decision:** `chat()` doesn't send `response_format: json_object`. The suspect prompt asks for JSON, and suspect.py parses it defensively.
 - **Why:** many free OpenRouter models reject `response_format` with a 400. Defensive parsing works with every model. The plan mentioned a `json_mode` flag; it was dropped for this reason.
+
+## 2026-11-15 — Turn off hidden reasoning, timeout 90 s
+- **What went wrong:** the first real call to `nvidia/nemotron-3-ultra-550b-a55b:free` timed out after 45 s. It is a reasoning model that "thinks" before answering. The safety net worked: friendly message, no question spent.
+- **Decision:** `LLM_REASONING` in `.env` (default `off`) is sent as OpenRouter's `reasoning` parameter, and the timeout is now 90 s.
+- **Result:** the next call succeeded (in character, valid JSON on the first try, S1 unlocked, E2 revealed) but took ~148 s, so the free 550B model is too slow for play. Next step: try a smaller/faster free model in `.env`; no code change needed.

@@ -109,3 +109,21 @@ def test_mock_rotates_lines(monkeypatch):
     a = json.loads(llm.chat([], tag="suspect:silas").text)["reply"]
     b = json.loads(llm.chat([], tag="suspect:silas").text)["reply"]
     assert a != b
+
+
+@pytest.mark.parametrize("setting, body", [
+    ("off", {"reasoning": {"enabled": False}}),
+    ("low", {"reasoning": {"effort": "low", "exclude": True}}),
+    ("default", {}),
+])
+def test_reasoning_body(setting, body):
+    assert llm.reasoning_body(setting) == body
+
+
+def test_reasoning_sent_to_provider(monkeypatch):
+    _real_env(monkeypatch)
+    monkeypatch.delenv("LLM_REASONING", raising=False)
+    fake = FakeClient()
+    monkeypatch.setattr(llm, "_client", fake)
+    llm.chat([], tag="suspect:juno")
+    assert fake.calls[0]["extra_body"] == {"reasoning": {"enabled": False}}

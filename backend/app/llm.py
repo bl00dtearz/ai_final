@@ -67,6 +67,16 @@ def price_for(model: str, input_tokens: int, output_tokens: int) -> float:
     return (input_tokens * p_in + output_tokens * p_out) / 1_000_000
 
 
+def reasoning_body(setting: str) -> dict:
+    """OpenRouter's `reasoning` parameter. Suspect replies don't need long hidden
+    thinking, and on free reasoning models it makes calls slow (timeouts)."""
+    if setting == "off":
+        return {"reasoning": {"enabled": False}}
+    if setting == "default":
+        return {}
+    return {"reasoning": {"effort": setting, "exclude": True}}
+
+
 def get_game_cost(game_id: str) -> GameCost:
     return _costs[game_id]
 
@@ -79,7 +89,7 @@ def _get_client() -> openai.OpenAI:
             raise LLMError("LLM_MODE=real but LLM_BASE_URL / LLM_API_KEY are not set in .env")
         # max_retries=0: we decide about retries ourselves (suspect.py).
         _client = openai.OpenAI(base_url=s.llm_base_url, api_key=s.llm_api_key,
-                                timeout=45, max_retries=0)
+                                timeout=90, max_retries=0)
     return _client
 
 
@@ -94,7 +104,8 @@ def chat(messages: list[dict], *, tag: str = "", game_id: str | None = None,
         model = model or s.llm_model
         try:
             resp = _get_client().chat.completions.create(
-                model=model, messages=messages, temperature=temperature)
+                model=model, messages=messages, temperature=temperature,
+                extra_body=reasoning_body(s.llm_reasoning))
         except openai.RateLimitError as e:
             log.warning("rate limited (429) tag=%s", tag)
             raise LLMRateLimited("rate limited") from e

@@ -17,3 +17,9 @@ def test_invalid_mode_rejected(monkeypatch):
 def test_repr_hides_key(monkeypatch):
     monkeypatch.setenv("LLM_API_KEY", "sk-secret-123")
     assert "sk-secret-123" not in repr(config.get_settings())
+
+
+def test_invalid_reasoning_rejected(monkeypatch):
+    monkeypatch.setenv("LLM_REASONING", "max")
+    with pytest.raises(ValueError):
+        config.get_settings()
