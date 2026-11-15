@@ -1,0 +1,124 @@
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--night);
+  transition: filter 0.6s ease;
+}
+
+.root[data-dim='true'] {
+  filter: brightness(0.35) saturate(0.6);
+}
+
+.room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.neonSign {
+  font-family: var(--font-display);
+  font-size: 64px;
+  letter-spacing: 10px;
+  fill: none;
+  stroke: var(--magenta);
+  stroke-width: 2.5px;
+  filter: drop-shadow(0 0 6px var(--magenta)) drop-shadow(0 0 18px var(--magenta));
+  animation: flicker 7s infinite steps(1);
+}
+
+.neonFlicker {
+  animation: flicker 7s infinite steps(1);
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  41% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 0.35;
+  }
+  43% {
+    opacity: 1;
+  }
+  44% {
+    opacity: 0.5;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+.led {
+  animation: blink 3s infinite ease-in-out;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.reel {
+  animation: spin 2.4s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Diagonal rain streaks, two layers at different speeds. */
+.rain,
+.rain::after {
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    105deg,
+    transparent 0 46px,
+    rgba(45, 226, 230, 0.09) 46px 47px,
+    transparent 47px 93px
+  );
+  background-size: 93px 240px;
+  animation: rain 0.55s linear infinite;
+}
+
+.rain::after {
+  content: '';
+  inset: 0;
+  opacity: 0.6;
+  background-size: 61px 180px;
+  animation-duration: 0.8s;
+}
+
+@keyframes rain {
+  to {
+    background-position: -40px 240px;
+  }
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 40% 45%, transparent 45%, rgba(5, 6, 12, 0.85) 100%);
+}

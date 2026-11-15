@@ -50,3 +50,9 @@ A log of choices made during the project, why they were made and what went wrong
 ## 2026-11-16 — EN/RU language switch
 - **Decision:** the player picks English or Russian on the start screen. UI strings and the player-visible texts of the case (intro, evidence, motives, names/roles, reveal) exist in both languages; the suspect is told which language to answer in. The truth used for checking is not duplicated.
 - **Why:** the user plays and defends the project in Russian. This replaces "UI text is English for now" from CLAUDE.md (user's decision).
+
+## 2026-11-16 — Styled scene: fonts, keyboard, placeholder art
+- **Oswald instead of Bebas Neue** for the display font: Bebas Neue has no Cyrillic, and the game now has a Russian mode. Oswald is the other option CLAUDE.md allows.
+- **Typing while the suspect "talks":** the input stays enabled during the typewriter. Space (outside the input) skips; Enter in the input with a question finishes the line and sends. First version disabled the input while text was animating, and the first words a player typed were lost.
+- **Placeholder art:** each sprite tries `/assets/characters/<id>/<emotion>.png` once with a hidden probe image and switches to it only if it loads; otherwise the SVG is used. Side effect: one 404 per emotion in the dev console until real art exists.
+- **Dev check method:** screenshots are taken with headless Edge + puppeteer-core installed in a temp folder, not in the project (no new project dependency).

@@ -1,0 +1,63 @@
+/* Palette and fonts from CLAUDE.md "Visual direction". Only these colours plus neutrals. */
+:root {
+  --night: #0b0d17;
+  --night-2: #12152a;
+  --night-3: #1b1f3b;
+  --magenta: #ff2e88;
+  --cyan: #2de2e6;
+  --amber: #ffb000;
+  --ink: #e8e9f3;
+  --ink-dim: #9a9db8;
+  --ink-faint: #555a7a;
+
+  --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  --glow-cyan: 0 0 6px rgba(45, 226, 230, 0.7), 0 0 18px rgba(45, 226, 230, 0.35);
+  --glow-magenta: 0 0 6px rgba(255, 46, 136, 0.8), 0 0 22px rgba(255, 46, 136, 0.4);
+  --glow-amber: 0 0 6px rgba(255, 176, 0, 0.7), 0 0 18px rgba(255, 176, 0, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

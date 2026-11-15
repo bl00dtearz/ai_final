@@ -1,0 +1,163 @@
+.wrap {
+  position: relative;
+  width: 100%;
+}
+
+.prompt {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  right: 24px;
+  max-width: 60%;
+  padding: 8px 14px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--cyan);
+  background: rgba(11, 13, 23, 0.85);
+  border-right: 3px solid var(--cyan);
+  text-align: right;
+}
+
+.box {
+  position: relative;
+  min-height: 190px;
+  padding: 34px 32px 14px;
+  background: linear-gradient(180deg, rgba(18, 21, 42, 0.92), rgba(11, 13, 23, 0.96));
+  border: 1px solid rgba(45, 226, 230, 0.35);
+  border-top: 2px solid var(--cyan);
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.6), inset 0 1px 30px rgba(45, 226, 230, 0.06);
+  backdrop-filter: blur(4px);
+}
+
+.box[data-kind='system'] {
+  border-top-color: var(--amber);
+}
+
+.namePlate {
+  position: absolute;
+  top: -22px;
+  left: 28px;
+  padding: 4px 26px 4px 18px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--night);
+  background: var(--magenta);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  box-shadow: var(--glow-magenta);
+}
+
+.box[data-kind='system'] .namePlate {
+  background: var(--amber);
+}
+
+.text {
+  margin: 0 0 14px;
+  min-height: 84px;
+  font-size: 21px;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.caret {
+  color: var(--cyan);
+  animation: caret 0.8s steps(1) infinite;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.thinking {
+  color: var(--ink-dim);
+  font-style: italic;
+}
+
+.thinking span {
+  animation: dot 1.2s infinite;
+}
+
+.thinking span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.thinking span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dot {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(154, 157, 184, 0.25);
+}
+
+.chevron {
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+}
+
+.input {
+  flex: 1;
+  padding: 8px 0;
+  font-family: var(--font-body);
+  font-size: 18px;
+  color: var(--cyan);
+  background: transparent;
+  border: none;
+  outline: none;
+  caret-color: var(--cyan);
+}
+
+.input::placeholder {
+  color: var(--ink-faint);
+}
+
+.send {
+  padding: 8px 22px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--night);
+  background: var(--cyan);
+  border: none;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: opacity 0.15s, box-shadow 0.15s;
+}
+
+.send:hover:not(:disabled) {
+  box-shadow: var(--glow-cyan);
+}
+
+.send:disabled {
+  opacity: 0.3;
+}
+
+.hints {
+  display: flex;
+  gap: 18px;
+  justify-content: flex-end;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}

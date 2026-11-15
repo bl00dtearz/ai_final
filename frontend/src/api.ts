@@ -3,6 +3,7 @@
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
 export type Emotion = 'calm' | 'nervous' | 'angry' | 'broken'
+export type Lang = 'en' | 'ru'
 
 export interface Evidence {
   id: string
@@ -46,6 +47,7 @@ export interface AccusationResult {
 export interface GameView {
   game_id: string
   case_id: string
+  lang: Lang
   title: string
   intro: string
   questions_left: number
@@ -97,7 +99,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export const api = {
-  newGame: (caseId = 'case_01_last_take') => request<GameView>('/games', { case_id: caseId }),
+  newGame: (lang: Lang, caseId = 'case_01_last_take') => request<GameView>('/games', { case_id: caseId, lang }),
   getGame: (id: string) => request<GameView>(`/games/${id}`),
   ask: (id: string, suspectId: string, text: string) =>
     request<TurnResponse>(`/games/${id}/ask`, { suspect_id: suspectId, text }),

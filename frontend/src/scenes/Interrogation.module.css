@@ -1,0 +1,153 @@
+.root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.top {
+  position: absolute;
+  top: 16px;
+  left: 24px;
+  right: 24px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.topRight {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Suspect: large, centre-left, standing on the dialogue box. */
+.sprite {
+  position: absolute;
+  left: 4%;
+  bottom: 170px;
+  width: min(44vw, 560px);
+  height: calc(100% - 240px);
+  z-index: 2;
+  filter: drop-shadow(0 0 30px rgba(0, 0, 0, 0.8));
+}
+
+.sprite[data-emotion='broken'] {
+  filter: drop-shadow(0 0 24px rgba(255, 46, 136, 0.45)) drop-shadow(0 0 30px rgba(0, 0, 0, 0.8));
+}
+
+.sideButtons {
+  position: absolute;
+  right: 32px;
+  top: 38%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.evidenceBtn,
+.accuseBtn {
+  position: relative;
+  min-width: 190px;
+  padding: 12px 22px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  border: none;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+
+.evidenceBtn {
+  color: var(--night);
+  background: var(--amber);
+  box-shadow: var(--glow-amber);
+}
+
+.accuseBtn {
+  color: var(--magenta);
+  background: rgba(11, 13, 23, 0.85);
+  outline: 2px solid var(--magenta);
+  outline-offset: -2px;
+}
+
+.accuseBtn[data-urgent='true'] {
+  color: var(--night);
+  background: var(--magenta);
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    filter: brightness(1.35);
+    box-shadow: var(--glow-magenta);
+  }
+}
+
+.evidenceBtn:hover:not(:disabled),
+.accuseBtn:hover:not(:disabled) {
+  transform: translateX(-6px);
+}
+
+.evidenceBtn:disabled,
+.accuseBtn:disabled {
+  opacity: 0.5;
+}
+
+.key {
+  display: inline-block;
+  padding: 0 6px;
+  margin-right: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  border: 1px solid currentColor;
+  vertical-align: middle;
+}
+
+.dot {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--magenta);
+  box-shadow: var(--glow-magenta);
+}
+
+.toast {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 15;
+  padding: 10px 30px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: 2px;
+  color: var(--night);
+  background: var(--amber);
+  box-shadow: var(--glow-amber);
+  white-space: nowrap;
+}
+
+.toast span {
+  margin-right: 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.dialogue {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 20px;
+  z-index: 8;
+}
