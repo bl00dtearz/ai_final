@@ -24,8 +24,18 @@ app.add_middleware(
 )
 
 # Shown when the provider fails. The question is NOT spent.
-RATE_LIMIT_LINE = "{name} stares at the clock and says nothing. (The line went quiet. Try again in a moment; no question was spent.)"
-PROVIDER_ERROR_LINE = "{name} looks away. (Something went wrong on our side. Try again; no question was spent.)"
+RATE_LIMIT_LINE = {
+    "en": "{name} stares at the clock and says nothing. (The line went quiet. Try again in a moment; no question was spent.)",
+    "ru": "{name} смотрит на часы и молчит. (Связь пропала. Попробуйте через минуту; вопрос не потрачен.)",
+}
+PROVIDER_ERROR_LINE = {
+    "en": "{name} looks away. (Something went wrong on our side. Try again; no question was spent.)",
+    "ru": "{name} отводит взгляд. (Что-то пошло не так. Попробуйте ещё раз; вопрос не потрачен.)",
+}
+PRESENT_LINE = {
+    "en": "[The detective shows you evidence: {name}. {description}] Explain this.",
+    "ru": "[Детектив показывает вам улику: {name}. {description}] Объясните это.",
+}
 
 
 def _load(game_id: str):
@@ -50,7 +60,7 @@ def create_game(req: NewGameRequest):
         case = load_case(req.case_id)
     except (FileNotFoundError, ValueError):
         raise HTTPException(404, "Case not found")
-    state = game.new_game(case)
+    state = game.new_game(case, req.lang)
     storage.save_game(state)
     return game.public_view(case, state)
 
@@ -80,20 +90,20 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
     new_evidence = [e for e in draft.evidence_found if e not in state.evidence_found]
     sl = game.suspect_slice(case, draft, suspect_id)
     history = storage.get_turns(game_id, suspect_id, limit=suspect.HISTORY_TURNS)
-    evidence_lookup = {e.id: e.model_dump() for e in case.evidence}
-    name = case.suspect(suspect_id).name
+    evidence_lookup = {e.id: game.text_evidence(case, e.id, draft.lang) for e in case.evidence}
+    name = game.text_suspect(case, suspect_id, draft.lang)["name"]
 
     try:
         sus = case.suspect(suspect_id)
         just_unlocked = [sec.content for sec in sus.secrets if sec.id in unlocked]
         r = suspect.respond(sl, history, player_message, suspect_id=suspect_id,
                             game_id=game_id, evidence_lookup=evidence_lookup,
-                            just_unlocked=just_unlocked)
+                            just_unlocked=just_unlocked, lang=draft.lang)
     except (llm.LLMRateLimited, llm.LLMError) as e:
         rate_limited = isinstance(e, llm.LLMRateLimited)
         st = state.suspects[suspect_id]
         return {
-            "reply": (RATE_LIMIT_LINE if rate_limited else PROVIDER_ERROR_LINE).format(name=name),
+            "reply": (RATE_LIMIT_LINE if rate_limited else PROVIDER_ERROR_LINE)[state.lang].format(name=name),
             "emotion": game.emotion_for(st.nerves),
             "nerves": st.nerves,
             "questions_left": state.questions_left,
@@ -115,7 +125,7 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
         "questions_left": draft.questions_left,
         "contradiction": None,                    # week 3: judge + contradiction alerts
         "unlocked": unlocked,
-        "new_evidence": [case.evidence_item(e).model_dump() for e in new_evidence],
+        "new_evidence": [game.text_evidence(case, e, draft.lang) for e in new_evidence],
         "error": None,
         "game": game.public_view(case, draft),
     }
@@ -131,8 +141,8 @@ def present(game_id: str, req: PresentRequest):
     state, case = _load(game_id)
     if req.evidence_id not in state.evidence_found:
         raise HTTPException(400, "You don't have that evidence")
-    ev = case.evidence_item(req.evidence_id)
-    message = f"[The detective shows you evidence: {ev.name}. {ev.description}] Explain this."
+    ev = game.text_evidence(case, req.evidence_id, state.lang)
+    message = PRESENT_LINE[state.lang].format(**ev)
     return _turn(game_id, req.suspect_id, "present", req.evidence_id, message, req.evidence_id)
 
 

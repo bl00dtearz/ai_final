@@ -10,7 +10,7 @@ import uuid
 from pydantic import BaseModel, Field
 
 from .config import CHECKPOINT, MAX_QUESTIONS
-from .models import Case, Secret
+from .models import LANGUAGE_NAMES, Case, Lang, Secret
 
 # Nerves bumps (week 2 adds pressure detection and caught-lie bumps).
 NERVES_PER_QUESTION = 5
@@ -51,7 +51,8 @@ class GameState(BaseModel):
     evidence_found: list[str]
     suspects: dict[str, SuspectState]
     accusation: AccusationResult | None = None
-    cost_usd: float = 0.0  # LLM cost of this game so far
+    cost_usd: float = 0.0
+    lang: Lang = "en"  # LLM cost of this game so far
 
     @property
     def finished(self) -> bool:
@@ -85,11 +86,47 @@ def _clamp(n: int) -> int:
 
 # ---------- creating a game ----------
 
-def new_game(case: Case) -> GameState:
+# ---------- player-visible texts in the game's language ----------
+
+def text_title(case: Case, lang: str) -> str:
+    tr = case.i18n.get(lang)
+    return tr.title if tr else case.title
+
+
+def text_intro(case: Case, lang: str) -> str:
+    tr = case.i18n.get(lang)
+    return tr.intro if tr else case.intro
+
+
+def text_evidence(case: Case, evidence_id: str, lang: str) -> dict:
+    ev = case.evidence_item(evidence_id).model_dump()
+    tr = case.i18n.get(lang)
+    if tr:
+        ev.update(tr.evidence[evidence_id].model_dump())
+    return ev
+
+
+def text_suspect(case: Case, suspect_id: str, lang: str) -> dict:
+    sus = case.suspect(suspect_id)
+    tr = case.i18n.get(lang)
+    if tr:
+        return tr.suspects[suspect_id].model_dump()
+    return {"name": sus.name, "role": sus.role}
+
+
+def text_motive(case: Case, motive_id: str, lang: str) -> str:
+    tr = case.i18n.get(lang)
+    if tr:
+        return tr.motives[motive_id]
+    return next(m.label for m in case.motives if m.id == motive_id)
+
+
+def new_game(case: Case, lang: Lang = "en") -> GameState:
     active_ev = active_evidence_ids(case)
     return GameState(
         id=uuid.uuid4().hex,
         case_id=case.id,
+        lang=lang,
         questions_left=MAX_QUESTIONS,
         evidence_found=[e.id for e in case.evidence if e.found_at_start and e.id in active_ev],
         suspects={sid: SuspectState(nerves=case.suspect(sid).nerves_start)
@@ -181,6 +218,8 @@ def suspect_slice(case: Case, state: GameState, suspect_id: str) -> dict:
         "others": [{"name": o.name, "role": o.role} for o in case.suspects if o.id != suspect_id],
         "nerves": s.nerves,
         "emotion": emotion_for(s.nerves),
+        "language": LANGUAGE_NAMES[state.lang],
+        "glossary": dict(case.i18n[state.lang].glossary) if state.lang in case.i18n else {},
     }
 
 
@@ -202,7 +241,10 @@ def accuse(state: GameState, case: Case, culprit_id: str, motive_id: str,
     motive_ok = motive_id == t.motive_id
     evidence_ok = evidence_id in t.key_evidence_ids
     score = SCORE_CULPRIT * culprit_ok + SCORE_MOTIVE * motive_ok + SCORE_EVIDENCE * evidence_ok
-    culprit = case.suspect(t.culprit_id)
+    lang = state.lang
+    tr = case.i18n.get(lang)
+    timeline = [{"time": e.time, "event": tr.timeline[i] if tr else e.event}
+                for i, e in enumerate(t.timeline)]
     result = AccusationResult(
         correct=culprit_ok and motive_ok and evidence_ok,
         culprit_correct=culprit_ok,
@@ -210,11 +252,11 @@ def accuse(state: GameState, case: Case, culprit_id: str, motive_id: str,
         evidence_correct=evidence_ok,
         score=score,
         reveal={
-            "culprit": {"id": culprit.id, "name": culprit.name},
-            "motive": next(m.label for m in case.motives if m.id == t.motive_id),
-            "key_evidence": [case.evidence_item(e).name for e in t.key_evidence_ids],
-            "summary": t.summary,
-            "timeline": [e.model_dump() for e in t.timeline],
+            "culprit": {"id": t.culprit_id, "name": text_suspect(case, t.culprit_id, lang)["name"]},
+            "motive": text_motive(case, t.motive_id, lang),
+            "key_evidence": [text_evidence(case, e, lang)["name"] for e in t.key_evidence_ids],
+            "summary": tr.summary if tr else t.summary,
+            "timeline": timeline,
         },
     )
     state.accusation = result
@@ -224,23 +266,24 @@ def accuse(state: GameState, case: Case, culprit_id: str, motive_id: str,
 # ---------- public view (what the browser gets) ----------
 
 def public_view(case: Case, state: GameState) -> dict:
+    lang = state.lang
     return {
         "game_id": state.id,
         "case_id": case.id,
-        "title": case.title,
-        "intro": case.intro,
+        "lang": lang,
+        "title": text_title(case, lang),
+        "intro": text_intro(case, lang),
         "questions_left": state.questions_left,
         "max_questions": MAX_QUESTIONS,
         "suspects": [{
             "id": sid,
-            "name": case.suspect(sid).name,
-            "role": case.suspect(sid).role,
+            **text_suspect(case, sid, lang),
             "nerves": st.nerves,
             "emotion": emotion_for(st.nerves),
             "voice_blip_pitch": case.suspect(sid).voice_blip_pitch,
         } for sid, st in state.suspects.items()],
-        "evidence_found": [case.evidence_item(e).model_dump() for e in state.evidence_found],
-        "motives": [m.model_dump() for m in case.motives],
+        "evidence_found": [text_evidence(case, e, lang) for e in state.evidence_found],
+        "motives": [{"id": m.id, "label": text_motive(case, m.id, lang)} for m in case.motives],
         "accusation": state.accusation.model_dump() if state.accusation else None,
         "cost_usd": round(state.cost_usd, 6),
     }

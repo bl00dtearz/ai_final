@@ -164,9 +164,32 @@ _MOCK_LINES: dict[str, list[tuple[str, str, list[str]]]] = {
 _mock_counter: dict[str, int] = defaultdict(int)
 
 
+_MOCK_LINES_RU: dict[str, list[tuple[str, str, list[str]]]] = {
+    "juno": [
+        ("Я всю ночь была дома, детектив. Одна, с плохой пластинкой и ещё худшим настроением.", "calm",
+         ["I was home all night."]),
+        ("Думаете, я бы тратила вечер на Виктора? Умоляю. У меня есть способы испортить себе ночь получше.",
+         "nervous", ["I did not see Victor tonight."]),
+        ("Ладно, хотите признание? Я его ненавидела. Полгорода его ненавидело. Это не преступление.", "angry",
+         ["I hated Victor Vale."]),
+    ],
+    "silas": [
+        ("Я ушёл в 22:30. Попрощался на проходной. Отто меня видел.", "calm", ["I left at 22:30."]),
+        ("Сессия затянулась, но к десяти магнитофон был настроен. Больше там делать было нечего.", "calm",
+         ["The session ended around 22:00."]),
+        ("Я... подмагничивание на старом аппарате плывёт, когда влажно. Простите. Какой был вопрос?",
+         "nervous", []),
+    ],
+}
+
+
 def _mock_reply(tag: str) -> LLMResult:
-    suspect_id = tag.split(":", 1)[1] if ":" in tag else ""
-    lines = _MOCK_LINES.get(suspect_id) or [("...", "calm", [])]
+    # tag looks like "suspect:<id>" or "suspect:<id>:<lang>"
+    parts = tag.split(":")
+    suspect_id = parts[1] if len(parts) > 1 else ""
+    lang = parts[2] if len(parts) > 2 else "en"
+    table = _MOCK_LINES_RU if lang == "ru" else _MOCK_LINES
+    lines = table.get(suspect_id) or _MOCK_LINES.get(suspect_id) or [("...", "calm", [])]
     i = _mock_counter[tag] % len(lines)
     _mock_counter[tag] += 1
     reply, emotion, claims = lines[i]

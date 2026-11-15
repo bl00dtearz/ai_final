@@ -108,6 +108,33 @@ class Victim(BaseModel):
     description: str
 
 
+Lang = Literal["en", "ru"]
+LANGUAGE_NAMES = {"en": "English", "ru": "Russian"}
+
+
+class EvidenceText(BaseModel):
+    name: str
+    description: str
+
+
+class SuspectText(BaseModel):
+    name: str
+    role: str
+
+
+class Translation(BaseModel):
+    """Player-visible texts in another language. The truth itself (ids, culprit,
+    key evidence) is not duplicated; only how it is shown to the player."""
+    title: str
+    intro: str
+    motives: dict[str, str]
+    evidence: dict[str, EvidenceText]
+    suspects: dict[str, SuspectText]
+    summary: str
+    timeline: list[str]
+    glossary: dict[str, str] = Field(default_factory=dict)  # how names are written in this language
+
+
 class Case(BaseModel):
     id: str
     title: str
@@ -118,6 +145,7 @@ class Case(BaseModel):
     motives: list[Motive]
     evidence: list[Evidence]
     suspects: list[Suspect]
+    i18n: dict[Lang, Translation] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _check_references(self):
@@ -145,6 +173,16 @@ class Case(BaseModel):
                         raise ValueError(f"secret {sec.id}: unknown evidence {eid!r}")
         if len(item_ids) != len(set(item_ids)):
             raise ValueError("duplicate lie/secret id")
+
+        # a translation must cover exactly the same ids
+        for lang, tr in self.i18n.items():
+            for label, got, want in (("motives", tr.motives, motive_ids),
+                                     ("evidence", tr.evidence, evidence_ids),
+                                     ("suspects", tr.suspects, suspect_ids)):
+                if set(got) != set(want):
+                    raise ValueError(f"i18n.{lang}.{label}: ids don't match the case")
+            if len(tr.timeline) != len(self.truth.timeline):
+                raise ValueError(f"i18n.{lang}.timeline: length doesn't match truth.timeline")
         return self
 
     def suspect(self, suspect_id: str) -> Suspect:
@@ -159,6 +197,7 @@ class Case(BaseModel):
 
 class NewGameRequest(BaseModel):
     case_id: str = "case_01_last_take"
+    lang: Lang = "en"
 
 
 class AskRequest(BaseModel):
