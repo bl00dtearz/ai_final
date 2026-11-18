@@ -257,6 +257,18 @@ def force_clues(state: GameState, case: Case, suspect_id: str) -> list[Clue]:
     return forced
 
 
+def keyword_mentions(case: Case, offered: list[str], reply: str) -> list[str]:
+    """Free backup for the model's self-report: small models sometimes mention a clue
+    but forget to list its id. Only offered clues are checked."""
+    text = reply.lower()
+    hits = []
+    for sus in case.suspects:
+        for clue in sus.clues:
+            if clue.id in offered and any(k in text for k in clue.keywords):
+                hits.append(clue.id)
+    return hits
+
+
 def apply_mentions(state: GameState, case: Case, offered: list[str], mentioned: list[str]) -> list[str]:
     """The suspect reported clue ids it mentioned. Only clues that were offered in this
     turn's prompt count (the model can't unlock something it wasn't given)."""

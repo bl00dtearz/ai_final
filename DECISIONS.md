@@ -76,3 +76,10 @@ A log of choices made during the project, why they were made and what went wrong
 - **Pressure:** after each reply the suspect's own `emotion_hint` adds nerves (nervous +2, angry +4, broken +6). Free, no keyword lists in two languages.
 - **Caught lies:** when a move unlocks a secret, nerves +10 per secret. Unlocks are checked once per move, so a nerves-only secret (Silas's S6 confession) unlocks on the next move and is admitted then, with its stage note.
 - Self-contradictions caught by the judge (week 3) will also count as caught lies.
+
+## 2026-11-18 — Keyword backup for clues; real-model results for the full case
+- **What went wrong:** in a real call Ivy said "if you want his secrets, the best place is his desk" but left `mentioned` empty, so E3/E4 did not appear. Small models don't always fill the self-report.
+- **Decision:** each clue has `keywords` (lower-case stems in English and Russian, e.g. "desk", "drawer", "стол", "ящик"). If an *offered* clue's keyword appears in the reply, it counts as mentioned. Free, deterministic, and limited to clues that were in this turn's prompt. The exact reply that failed is now a test case.
+- **Tuning:** Ivy's safety net lowered from nerves ≥ 50 to ≥ 45 (at most 5 questions to her), so one stubborn suspect can't eat a third of the 20 questions.
+- **Real-model check (nemotron-3.5-lightning:free, Russian, 8 requests):** Otto let the tape slip and reported it (E2) ✓; Ivy once named the desk without reporting it (fixed above) and once didn't mention it at all (allowed: "only when pressed"; the safety net covers it) ✓; Silas explained the tape away with his lie after E2, then broke after E3 and admitted "Midnight Static" was his song while still denying the murder (S3, as designed) ✓.
+- **Known issue:** English words still slip into Russian replies ("credit", "Вейla"). To be handled by the judge (week 3) or a stronger model.

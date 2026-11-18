@@ -119,7 +119,8 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
         }
 
     # clues the suspect reports it let slip -> evidence found
-    game.apply_mentions(draft, case, offered, r.mentioned)
+    mentioned = r.mentioned + game.keyword_mentions(case, offered, r.reply)
+    game.apply_mentions(draft, case, offered, mentioned)
     game.apply_pressure(draft, suspect_id, r.emotion_hint)
     new_evidence = [e for e in draft.evidence_found if e not in state.evidence_found]
     draft.cost_usd += r.cost_usd

@@ -111,7 +111,7 @@ def test_full_case_is_solvable_by_rules(case, state):
     """Scripted path with no help from the model: the case can always be solved."""
     game.present(state, case, "juno", "E1")       # S1 -> E2
     game.present(state, case, "otto", "E5")       # S5: Otto admits he slept
-    for _ in range(6):                             # press Ivy: 20 -> 50 => desk forced
+    for _ in range(5):                             # press Ivy: 20 -> 45 => desk forced
         game.ask(state, case, "ivy")
     game.force_clues(state, case, "ivy")
     assert {"E3", "E4"} <= set(state.evidence_found)
@@ -120,3 +120,28 @@ def test_full_case_is_solvable_by_rules(case, state):
     assert "S3" in state.suspects["silas"].unlocked
     assert state.questions_left >= 0
     assert game.accuse(state, case, "silas", "stolen_song", "E3").score == 100
+
+
+@pytest.mark.parametrize("reply, expected", [
+    ("Если ищут секреты, лучший способ — это его стол.", ["C2"]),   # real reply that missed the self-report
+    ("Check his DESK drawer, darling.", ["C2"]),
+    ("I was posting contracts.", []),
+])
+def test_keyword_backup(case, reply, expected):
+    assert game.keyword_mentions(case, ["C2"], reply) == expected
+
+
+def test_keywords_only_for_offered_clues(case):
+    assert game.keyword_mentions(case, [], "the tape was rolling, check the desk") == []
+
+
+def test_api_keyword_backup_reveals_evidence(monkeypatch):
+    def fake_chat(messages, **kw):
+        return llm.LLMResult(text='{"reply": "Посмотрите в его столе.", "claims": [], "mentioned": []}',
+                             model="m", input_tokens=0, output_tokens=0, cost_usd=0)
+    monkeypatch.setattr(llm, "chat", fake_chat)
+    c = TestClient(app)
+    gid = c.post("/games", json={"lang": "ru"}).json()["game_id"]
+    c.post(f"/games/{gid}/ask", json={"suspect_id": "ivy", "text": "?"})       # 25: desk not offered yet
+    d = c.post(f"/games/{gid}/ask", json={"suspect_id": "ivy", "text": "?"}).json()  # 30: offered
+    assert {e["id"] for e in d["new_evidence"]} == {"E3", "E4"}

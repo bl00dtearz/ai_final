@@ -78,6 +78,9 @@ class Clue(BaseModel):
     reveals_evidence: list[str] = Field(min_length=1)
     available_when: UnlockCondition | None = None  # None = from the start
     auto_unlock: UnlockCondition
+    # Backup for the self-report: lower-case word stems (any language). If an offered
+    # clue's keyword appears in the reply, the clue counts as mentioned.
+    keywords: list[str] = Field(default_factory=list)
 
 
 class Secret(BaseModel):

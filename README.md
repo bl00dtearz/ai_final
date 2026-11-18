@@ -40,13 +40,19 @@ Open two terminals in the repo root.
 
 ## How to play
 
-Pick English or Russian, open the case, and question the suspects in free text. You have 20 questions; presenting evidence costs one. Show the right evidence to the right person to break their story, then press **Accuse** and name the culprit, the motive and the key evidence.
+Pick English or Russian, open the case, and question the four suspects in free text. You have 20 questions; presenting evidence costs one.
+
+- **Evidence** is found two ways: show the right evidence to the right person (a caught suspect admits more and can point to new evidence), or ask about the night, the body and the studio: some people let things slip in conversation.
+- Pressure works: nerves rise with questions, relevant evidence and being caught, and the sprite changes from calm to nervous, angry and broken.
+- When you are sure, press **Accuse** and name the culprit, the motive and the key evidence.
 
 Keys: **Enter** ask (or finish the current line and ask), **Space** skip the text animation, **E** open/close the evidence folder, **Esc** close it.
 
-## Checkpoint scope (16 Nov)
+## Scope so far
 
-Case 1 with Juno and Silas, evidence E1 and E2, free-text interrogation through a real LLM, EN/RU, accusation with the reveal. Ivy, Otto, E3–E5, the judge loop, contradiction alerts and music come in the next milestones (see `PLAN.md`).
+- 16 Nov checkpoint: Juno and Silas, E1/E2, real LLM, accusation with reveal.
+- 18 Nov (week 2 milestone): the full Case 1 with all four suspects and five evidence items; evidence found in conversation (clues) with a safety net so the case is always solvable; running summary memory; nerves from pressure and caught lies; EN/RU.
+- Next (see `PLAN.md`): the judge loop and contradiction alerts, cost per game in the eval, visual "juice" and music.
 
 ## Third-party libraries
 
