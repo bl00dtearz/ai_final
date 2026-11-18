@@ -73,6 +73,7 @@ export function EvidenceDrawer({
             <button className={styles.close} onClick={onClose} aria-label={t.close}>
               ✕
             </button>
+            <p className={styles.tip}>{t.evidenceTip}</p>
             <ul className={styles.list}>
               {items.map((ev, i) => (
                 <motion.li

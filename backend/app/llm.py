@@ -135,7 +135,7 @@ def chat(messages: list[dict], *, tag: str = "", game_id: str | None = None,
 
 # ---------- mock mode ----------
 
-_MOCK_LINES: dict[str, list[tuple[str, str, list[str]]]] = {
+_MOCK_LINES: dict[str, list[tuple]] = {
     "juno": [
         ("I was home all night, detective. Alone, with a bad record and a worse mood.", "calm",
          ["I was home all night."]),
@@ -155,16 +155,20 @@ _MOCK_LINES: dict[str, list[tuple[str, str, list[str]]]] = {
     "ivy": [
         ("Bottom line? I was posting contracts at 22:15. Let's circle back to who actually had a motive.",
          "calm", ["I left at 22:15 to post contracts."]),
+        ("Victor had secrets, darling. He kept an old cassette locked in his desk drawer like a holy relic. "
+         "Start there, not with me.", "nervous", ["Vale kept a cassette locked in his desk."], ["C2"]),
     ],
     "otto": [
         ("Watched those monitors all night, chief. Nobody came in after Miss Hart left, swear on my badge.",
          "calm", ["I watched the monitors all night."]),
+        ("Funny thing, chief: when I found him, that big tape machine was still turning. Recording away "
+         "like nothing happened.", "nervous", ["The tape machine was still recording."], ["C1"]),
     ],
 }
 _mock_counter: dict[str, int] = defaultdict(int)
 
 
-_MOCK_LINES_RU: dict[str, list[tuple[str, str, list[str]]]] = {
+_MOCK_LINES_RU: dict[str, list[tuple]] = {
     "juno": [
         ("Я всю ночь была дома, детектив. Одна, с плохой пластинкой и ещё худшим настроением.", "calm",
          ["I was home all night."]),
@@ -180,6 +184,18 @@ _MOCK_LINES_RU: dict[str, list[tuple[str, str, list[str]]]] = {
         ("Я... подмагничивание на старом аппарате плывёт, когда влажно. Простите. Какой был вопрос?",
          "nervous", []),
     ],
+    "ivy": [
+        ("Если коротко: в 22:15 я поехала отправлять контракты. Давайте вернёмся к тем, у кого был мотив.",
+         "calm", ["I left at 22:15 to post contracts."]),
+        ("У Виктора были секреты, дорогой мой. Старую кассету он держал под замком в ящике стола, как святыню. "
+         "Начните оттуда, а не с меня.", "nervous", ["Vale kept a cassette locked in his desk."], ["C2"]),
+    ],
+    "otto": [
+        ("Всю ночь глядел в мониторы, шеф. После мисс Харт никто не входил, вот вам крест.",
+         "calm", ["I watched the monitors all night."]),
+        ("Странное дело, шеф: когда я его нашёл, большой магнитофон всё ещё крутился. Писал себе, будто "
+         "ничего не случилось.", "nervous", ["The tape machine was still recording."], ["C1"]),
+    ],
 }
 
 
@@ -192,6 +208,8 @@ def _mock_reply(tag: str) -> LLMResult:
     lines = table.get(suspect_id) or _MOCK_LINES.get(suspect_id) or [("...", "calm", [])]
     i = _mock_counter[tag] % len(lines)
     _mock_counter[tag] += 1
-    reply, emotion, claims = lines[i]
-    text = json.dumps({"reply": reply, "emotion_hint": emotion, "claims": claims})
+    reply, emotion, claims, *rest = lines[i]
+    mentioned = rest[0] if rest else []
+    text = json.dumps({"reply": reply, "emotion_hint": emotion, "claims": claims, "mentioned": mentioned},
+                      ensure_ascii=False)
     return LLMResult(text=text, model="mock", input_tokens=0, output_tokens=0, cost_usd=0.0)

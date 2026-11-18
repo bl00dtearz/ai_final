@@ -100,7 +100,7 @@ def test_mock_mode_makes_no_client(monkeypatch):
     monkeypatch.setattr(llm, "_get_client", boom)
     r = llm.chat([], tag="suspect:juno", game_id="g2")
     data = json.loads(r.text)
-    assert set(data) == {"reply", "emotion_hint", "claims"}
+    assert set(data) == {"reply", "emotion_hint", "claims", "mentioned"}
     assert r.cost_usd == 0 and llm.get_game_cost("g2").calls == 1
 
 

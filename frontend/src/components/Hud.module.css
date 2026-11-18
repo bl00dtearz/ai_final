@@ -1,17 +1,17 @@
 /* ---------- suspect switcher ---------- */
 .switcher {
   display: flex;
-  gap: 14px;
+  gap: 8px;
 }
 
 .portrait {
   position: relative;
   display: grid;
-  grid-template-columns: 52px auto;
+  grid-template-columns: 44px auto;
   grid-template-rows: auto 6px;
-  column-gap: 10px;
+  column-gap: 8px;
   align-items: center;
-  padding: 6px 14px 8px 6px;
+  padding: 5px 16px 7px 5px;
   background: rgba(11, 13, 23, 0.75);
   border: 1px solid var(--ink-faint);
   clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
@@ -30,8 +30,8 @@
 
 .face {
   grid-row: 1 / span 2;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   overflow: hidden;
   border-radius: 2px;
   background: var(--night-3);
@@ -43,8 +43,9 @@
 
 .portraitName {
   font-family: var(--font-display);
-  font-size: 17px;
-  letter-spacing: 1.5px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  white-space: nowrap;
   text-transform: uppercase;
   text-align: left;
 }
@@ -105,11 +106,11 @@
 
 .ticks {
   display: flex;
-  gap: 3px;
+  gap: 2px;
 }
 
 .tick {
-  width: 5px;
+  width: 4px;
   height: 18px;
   background: var(--cyan);
   box-shadow: 0 0 4px rgba(45, 226, 230, 0.6);
@@ -130,6 +131,12 @@
   font-size: 18px;
   color: var(--ink);
   min-width: 2ch;
+}
+
+@media (max-width: 1400px) {
+  .tapeLabel small {
+    display: none;
+  }
 }
 
 .tapeLabel small {
