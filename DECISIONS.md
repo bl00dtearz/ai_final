@@ -69,3 +69,10 @@ A log of choices made during the project, why they were made and what went wrong
 - **Safety net:** each clue has `auto_unlock` (Otto nerves ≥ 40, Ivy nerves ≥ 50). When it holds, the suspect gets a stage note "let this slip now" and the evidence is added. The case is solvable even if the model never reports a mention (tested with a scripted path that uses no model output).
 - **Why not keywords on the player's question:** free text in two languages; the suspect's self-report is the same mechanism as `claims` and costs no extra request.
 - The tape and desk facts were moved out of Otto's and Ivy's plain `knowledge` into the clues, so a mention always goes through the reporting path.
+
+## 2026-11-18 — Running summary from claims; nerves from pressure and caught lies
+- **Memory (CLAUDE.md "last N turns + a running summary"):** the last 6 turns go in as dialogue; everything older is summarised **for free** from the suspect's own earlier `claims` ("WHAT YOU ALREADY TOLD THE DETECTIVE EARLIER"). Duplicates are merged and ordered by their last mention; at most 20 are kept. Chosen with the user over an LLM summary every 6 turns (one extra request each time).
+- **Mistake fixed while writing it:** the first version kept the *first* position of a repeated claim, so the 20-item cap dropped a claim the suspect had just repeated. Now the last mention counts.
+- **Pressure:** after each reply the suspect's own `emotion_hint` adds nerves (nervous +2, angry +4, broken +6). Free, no keyword lists in two languages.
+- **Caught lies:** when a move unlocks a secret, nerves +10 per secret. Unlocks are checked once per move, so a nerves-only secret (Silas's S6 confession) unlocks on the next move and is admitted then, with its stage note.
+- Self-contradictions caught by the judge (week 3) will also count as caught lies.

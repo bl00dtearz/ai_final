@@ -12,10 +12,13 @@ from pydantic import BaseModel, Field
 from .config import ACTIVE_SUBSET, MAX_QUESTIONS
 from .models import LANGUAGE_NAMES, Case, Clue, Lang, Secret, UnlockCondition
 
-# Nerves bumps (week 2 adds pressure detection and caught-lie bumps).
+# Nerves bumps (CLAUDE.md: nerves rise on pressure, caught lies and relevant evidence).
 NERVES_PER_QUESTION = 5
 NERVES_RELEVANT_EVIDENCE = 15
 NERVES_OTHER_EVIDENCE = 2
+NERVES_CAUGHT_LIE = 10           # a secret unlocked: the suspect was caught
+# "Pressure": how the suspect itself says it feels after the question (emotion_hint).
+NERVES_PRESSURE = {"calm": 0, "nervous": 2, "angry": 4, "broken": 6}
 
 # Accusation score parts (sum = 100).
 SCORE_CULPRIT, SCORE_MOTIVE, SCORE_EVIDENCE = 60, 20, 20
@@ -154,7 +157,7 @@ def ask(state: GameState, case: Case, suspect_id: str) -> list[str]:
     state.questions_left -= 1
     s = state.suspects[suspect_id]
     s.nerves = _clamp(s.nerves + NERVES_PER_QUESTION)
-    return check_unlocks(state, case, suspect_id)
+    return _unlock_and_shake(state, case, suspect_id)
 
 
 def present(state: GameState, case: Case, suspect_id: str, evidence_id: str) -> list[str]:
@@ -169,7 +172,27 @@ def present(state: GameState, case: Case, suspect_id: str, evidence_id: str) -> 
     relevant = any(evidence_id in sec.unlock_condition.evidence
                    for sec in case.suspect(suspect_id).secrets)
     s.nerves = _clamp(s.nerves + (NERVES_RELEVANT_EVIDENCE if relevant else NERVES_OTHER_EVIDENCE))
-    return check_unlocks(state, case, suspect_id)
+    return _unlock_and_shake(state, case, suspect_id)
+
+
+def _unlock_and_shake(state: GameState, case: Case, suspect_id: str) -> list[str]:
+    """Unlock secrets; being caught (a secret unlocked) shakes the suspect.
+    Unlocks are checked once per move, so a nerves-only secret this bump reaches
+    unlocks on the next move (and is admitted then, with its stage note)."""
+    newly = check_unlocks(state, case, suspect_id)
+    if newly:
+        s = state.suspects[suspect_id]
+        s.nerves = _clamp(s.nerves + NERVES_CAUGHT_LIE * len(newly))
+    return newly
+
+
+def apply_pressure(state: GameState, suspect_id: str, emotion_hint: str) -> int:
+    """After the reply: the suspect's own emotion_hint is the pressure signal.
+    Returns the bump applied."""
+    bump = NERVES_PRESSURE.get(emotion_hint, 0)
+    s = state.suspects[suspect_id]
+    s.nerves = _clamp(s.nerves + bump)
+    return bump
 
 
 def cond_met(cond: UnlockCondition, s: SuspectState) -> bool:
