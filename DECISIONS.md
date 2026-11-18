@@ -56,3 +56,7 @@ A log of choices made during the project, why they were made and what went wrong
 - **Typing while the suspect "talks":** the input stays enabled during the typewriter. Space (outside the input) skips; Enter in the input with a question finishes the line and sends. First version disabled the input while text was animating, and the first words a player typed were lost.
 - **Placeholder art:** each sprite tries `/assets/characters/<id>/<emotion>.png` once with a hidden probe image and switches to it only if it loads; otherwise the SVG is used. Side effect: one 404 per emotion in the dev console until real art exists.
 - **Dev check method:** screenshots are taken with headless Edge + puppeteer-core installed in a temp folder, not in the project (no new project dependency).
+
+## 2026-11-18 — Unlock turn: "admit now", not "already admitted"
+- **What went wrong:** in a brand-new game, after the first E1, Juno said "As I already told you, I was at the studio". It looked like she remembered an older game. She didn't: dialogue history is loaded per game id (now covered by a test). The cause was the prompt: the secret unlocked on this turn was listed under "ALREADY ADMITTED" and also in the "admit now" stage note, so the model believed it had said it before.
+- **Fix:** on the unlock turn the new secret is only in the stage note, and the rules say "you have not said any of it before". From the next turn on it is listed under ALREADY ADMITTED. The heading now says "in your earlier answers".

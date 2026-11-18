@@ -32,8 +32,10 @@ def _bullets(items: list[str]) -> str:
     return "\n".join(f"- {x}" for x in items) if items else "- (none)"
 
 
-def build_system_prompt(sl: dict) -> str:
-    """`sl` is the output of game.suspect_slice(): this suspect's data only."""
+def build_system_prompt(sl: dict, admitting_now: bool = False) -> str:
+    """`sl` is the output of game.suspect_slice(): this suspect's data only.
+    `admitting_now`: a secret unlocked on THIS turn; it comes as a stage note in the
+    player's message, not under ALREADY ADMITTED (otherwise the model says "as I already told you")."""
     others = _bullets([f"{o['name']}: {o['role']}" for o in sl["others"]])
     lies = _bullets([f"\"{claim}\"" for claim in sl["lies"]])
     admitted = _bullets(sl["unlocked_secrets"])
@@ -45,6 +47,9 @@ def build_system_prompt(sl: dict) -> str:
     if sl["unlocked_secrets"]:
         admitted_rule = ("You HAVE been caught on the points under ALREADY ADMITTED. On those points "
                          "drop the matching lie and talk about them; on everything else keep your cover story.")
+    elif admitting_now:
+        admitted_rule = ("Until this moment you have not admitted anything and have not said any of it before. "
+                         "Now the detective has cornered you: follow the stage note in their message.")
     else:
         admitted_rule = "You have not admitted anything yet. Stick to your cover story completely."
     return f"""You are {sl['name']}, {sl['role']}. You are a character in a detective game.
@@ -61,7 +66,7 @@ Your public story: {sl['public_story']}
 Lies you keep telling:
 {lies}
 
-=== ALREADY ADMITTED (you were caught; you may now say these openly) ===
+=== ALREADY ADMITTED (in your earlier answers you were caught on these; you may say them openly) ===
 {admitted}
 
 === WHAT YOU KNOW ===
@@ -99,8 +104,9 @@ def _turn_to_user_text(turn: dict, evidence_lookup: dict[str, dict] | None = Non
 
 
 def build_messages(sl: dict, history: list[dict], player_message: str,
-                   evidence_lookup: dict[str, dict] | None = None) -> list[dict]:
-    msgs = [{"role": "system", "content": build_system_prompt(sl)}]
+                   evidence_lookup: dict[str, dict] | None = None,
+                   admitting_now: bool = False) -> list[dict]:
+    msgs = [{"role": "system", "content": build_system_prompt(sl, admitting_now)}]
     for t in history[-HISTORY_TURNS:]:
         msgs.append({"role": "user", "content": _turn_to_user_text(t, evidence_lookup)})
         msgs.append({"role": "assistant",
@@ -162,8 +168,13 @@ def admission_note(just_unlocked: list[str]) -> str:
 def respond(sl: dict, history: list[dict], player_message: str, *, suspect_id: str,
             game_id: str | None = None, evidence_lookup: dict[str, dict] | None = None,
             just_unlocked: list[str] | None = None, lang: str = "en") -> SuspectReply:
-    player_message = player_message + admission_note(just_unlocked or [])
-    messages = build_messages(sl, history, player_message, evidence_lookup)
+    just_unlocked = just_unlocked or []
+    if just_unlocked:
+        # Secrets unlocked on this turn are admitted NOW (stage note), not "already".
+        sl = {**sl, "unlocked_secrets": [s for s in sl["unlocked_secrets"] if s not in just_unlocked]}
+    player_message = player_message + admission_note(just_unlocked)
+    messages = build_messages(sl, history, player_message, evidence_lookup,
+                              admitting_now=bool(just_unlocked))
     tag = f"suspect:{suspect_id}:{lang}"  # the language part only matters for mock replies
 
     first = llm.chat(messages, tag=tag, game_id=game_id)

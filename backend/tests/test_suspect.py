@@ -121,3 +121,21 @@ def test_admission_note_added_on_unlock(monkeypatch, case, state):
 
 def test_no_admission_note_without_unlock():
     assert suspect.admission_note([]) == ""
+
+
+def test_secret_unlocked_this_turn_is_not_listed_as_already_admitted(monkeypatch, case, state):
+    """Bug seen in play: on the unlock turn Juno said "as I already told you" in a fresh game."""
+    calls = _scripted_chat(monkeypatch, ['{"reply": "Fine.", "claims": []}'] * 2)
+    s1 = case.suspect("juno").secrets[0].content
+    game.present(state, case, "juno", "E1")  # unlocks S1
+    sl = game.suspect_slice(case, state, "juno")
+    assert s1 in sl["unlocked_secrets"]
+    suspect.respond(sl, [], "Explain this.", suspect_id="juno", just_unlocked=[s1])
+    system, last = calls[0][0]["content"], calls[0][-1]["content"]
+    admitted_section = system.split("=== ALREADY ADMITTED")[1].split("===")[1]
+    assert s1 not in admitted_section          # not "already"
+    assert s1 in last                           # but admitted now, via the stage note
+    assert "have not said any of it before" in system
+    # next turn: now it IS already admitted
+    suspect.respond(sl, [], "And then?", suspect_id="juno")
+    assert s1 in calls[1][0]["content"].split("=== ALREADY ADMITTED")[1]

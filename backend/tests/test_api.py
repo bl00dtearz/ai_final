@@ -122,3 +122,20 @@ def test_accuse_full_path(client, gid):
                         json={"culprit_id": "silas", "motive_id": "stolen_song", "evidence_id": "E2"})
     assert again.status_code == 409
     assert client.post(f"/games/{gid}/ask", json={"suspect_id": "juno", "text": "?"}).status_code == 409
+
+
+def test_new_game_does_not_see_old_dialogue(monkeypatch, client):
+    """Each game has its own dialogue memory: a new game's prompt has no turns from older games."""
+    from app import suspect as suspect_mod
+    old = client.post("/games", json={}).json()["game_id"]
+    client.post(f"/games/{old}/ask", json={"suspect_id": "juno", "text": "SECRET-OLD-QUESTION"})
+    seen = []
+    real_respond = suspect_mod.respond
+
+    def spy(sl, history, msg, **kw):
+        seen.append(history)
+        return real_respond(sl, history, msg, **kw)
+    monkeypatch.setattr(suspect_mod, "respond", spy)
+    new = client.post("/games", json={}).json()["game_id"]
+    client.post(f"/games/{new}/ask", json={"suspect_id": "juno", "text": "hi"})
+    assert seen == [[]]
