@@ -266,7 +266,6 @@
           "revealed_by": "S4"
         },
         "Vale was about to sell the rights to his biggest hit, \"Midnight Static\". You were arranging the sale.",
-        "Vale kept an old cassette locked in his desk drawer and got angry if anyone touched it.",
         "You were not in the building after 22:15. You do not know who killed Vale."
       ],
       "public_story": "I left at 22:15 to post contracts. I was nowhere near the studio after that.",
@@ -283,7 +282,23 @@
         }
       ],
       "nerves_start": 20,
-      "voice_blip_pitch": 1.1
+      "voice_blip_pitch": 1.1,
+      "clues": [
+        {
+          "id": "C2",
+          "hint": "Vale kept an old cassette locked in the drawer of his desk and got furious if anyone touched it; if the police want Vale's secrets, that drawer is the place. (The same drawer holds his royalty ledger, which you would rather nobody read.)",
+          "reveals_evidence": [
+            "E3",
+            "E4"
+          ],
+          "available_when": {
+            "nerves_at_least": 30
+          },
+          "auto_unlock": {
+            "nerves_at_least": 50
+          }
+        }
+      ]
     },
     {
       "id": "otto",
@@ -303,7 +318,7 @@
           "text": "You fell asleep at the monitors at about 23:15 and woke at 23:50.",
           "revealed_by": "S5"
         },
-        "At 00:10 you found Vale's body in the control room and called the police. The tape machine was still rolling when you came in.",
+        "At 00:10 you found Vale's body in the control room and called the police.",
         "You do not know who killed Vale."
       ],
       "public_story": "I watched the monitors all night. Nobody came in after Miss Hart left.",
@@ -326,7 +341,19 @@
         }
       ],
       "nerves_start": 25,
-      "voice_blip_pitch": 0.95
+      "voice_blip_pitch": 0.95,
+      "clues": [
+        {
+          "id": "C1",
+          "hint": "When you found the body, the big tape machine in the control room was still running: the reel was turning, recording the whole time. Nobody has listened to that tape yet.",
+          "reveals_evidence": [
+            "E2"
+          ],
+          "auto_unlock": {
+            "nerves_at_least": 40
+          }
+        }
+      ]
     }
   ],
   "i18n": {
@@ -403,7 +430,8 @@
         "Lumen Sound": "Lumen Sound",
         "Midnight Static": "Midnight Static",
         "tape archive room": "архив плёнок",
-        "control room": "аппаратная"
+        "control room": "аппаратная",
+        "Vale's desk": "стол Вейла"
       }
     }
   }

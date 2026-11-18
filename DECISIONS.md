@@ -60,3 +60,12 @@ A log of choices made during the project, why they were made and what went wrong
 ## 2026-11-18 — Unlock turn: "admit now", not "already admitted"
 - **What went wrong:** in a brand-new game, after the first E1, Juno said "As I already told you, I was at the studio". It looked like she remembered an older game. She didn't: dialogue history is loaded per game id (now covered by a test). The cause was the prompt: the secret unlocked on this turn was listed under "ALREADY ADMITTED" and also in the "admit now" stage note, so the model believed it had said it before.
 - **Fix:** on the unlock turn the new secret is only in the stage note, and the rules say "you have not said any of it before". From the next turn on it is listed under ALREADY ADMITTED. The heading now says "in your earlier answers".
+
+## 2026-11-18 — Full case + clues (evidence found by talking)
+- **Decision:** the full Case 1 is active (4 suspects, E1–E5). `config.ACTIVE_SUBSET` keeps the checkpoint subset available (None = full case).
+- **Clues** (new optional `clues` list on a suspect): a hint the suspect may let slip. The suspect's JSON now has `mentioned: [clue ids]` next to `claims`; when the reply mentions an offered clue, the server adds its evidence. Only clues that were in this turn's prompt count, so the model can't unlock anything it wasn't given.
+  - Otto `C1`: the tape machine was still rolling → E2 (second way to the tape besides Juno's S1).
+  - Ivy `C2`, only "when pressed" (`available_when` nerves ≥ 30): Vale's locked desk drawer → **E3 and E4** (the demo cassette and the royalty ledger). Chosen with the user: PLAN.md didn't say where E4 comes from.
+- **Safety net:** each clue has `auto_unlock` (Otto nerves ≥ 40, Ivy nerves ≥ 50). When it holds, the suspect gets a stage note "let this slip now" and the evidence is added. The case is solvable even if the model never reports a mention (tested with a scripted path that uses no model output).
+- **Why not keywords on the player's question:** free text in two languages; the suspect's self-report is the same mechanism as `claims` and costs no extra request.
+- The tape and desk facts were moved out of Otto's and Ivy's plain `knowledge` into the clues, so a mention always goes through the reporting path.

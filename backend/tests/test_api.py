@@ -25,8 +25,8 @@ def gid(client):
 def test_new_game(client):
     data = client.post("/games", json={}).json()
     assert data["questions_left"] == 20
-    assert [s["id"] for s in data["suspects"]] == ["juno", "silas"]
-    assert [e["id"] for e in data["evidence_found"]] == ["E1"]
+    assert [s["id"] for s in data["suspects"]] == ["juno", "silas", "ivy", "otto"]
+    assert [e["id"] for e in data["evidence_found"]] == ["E1", "E5"]
     body = json.dumps(data)
     assert load_case("case_01_last_take").truth.summary not in body
 
@@ -68,7 +68,7 @@ def test_question_limit_409(client, gid):
 
 
 def test_unknown_suspect_400(client, gid):
-    assert client.post(f"/games/{gid}/ask", json={"suspect_id": "ivy", "text": "?"}).status_code == 400
+    assert client.post(f"/games/{gid}/ask", json={"suspect_id": "bob", "text": "?"}).status_code == 400
 
 
 def test_empty_question_rejected(client, gid):
@@ -90,7 +90,7 @@ def test_provider_failure_is_friendly_and_free(monkeypatch, client, gid, error, 
     assert d["questions_left"] == 20 and d["unlocked"] == []
     state = client.get(f"/games/{gid}").json()
     assert state["questions_left"] == 20
-    assert [e["id"] for e in state["evidence_found"]] == ["E1"]
+    assert [e["id"] for e in state["evidence_found"]] == ["E1", "E5"]
     assert state["turns"] == []
 
 

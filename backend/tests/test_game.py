@@ -17,10 +17,18 @@ def state(case):
     return game.new_game(case)
 
 
-def test_new_game_uses_checkpoint_subset(state):
-    assert set(state.suspects) == {"juno", "silas"}
-    assert state.evidence_found == ["E1"]  # E5 is found at start but not in the checkpoint
+def test_new_game_full_case(state):
+    assert set(state.suspects) == {"juno", "silas", "ivy", "otto"}
+    assert state.evidence_found == ["E1", "E5"]
     assert state.questions_left == 20
+
+
+def test_active_subset_still_works(monkeypatch, case):
+    """The checkpoint subset (16 Nov) can still be switched on in config."""
+    monkeypatch.setattr(game, "ACTIVE_SUBSET",
+                        {"active_suspects": ["juno", "silas"], "active_evidence": ["E1", "E2"]})
+    st = game.new_game(case)
+    assert set(st.suspects) == {"juno", "silas"} and st.evidence_found == ["E1"]
 
 
 @pytest.mark.parametrize("nerves, emotion", [
@@ -60,7 +68,7 @@ def test_cannot_present_unfound_evidence(state, case):
 
 def test_unknown_suspect(state, case):
     with pytest.raises(RuleError) as e:
-        game.ask(state, case, "ivy")  # not in the checkpoint
+        game.ask(state, case, "bob")
     assert e.value.status == 400
 
 

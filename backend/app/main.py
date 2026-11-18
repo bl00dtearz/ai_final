@@ -87,8 +87,9 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
     except RuleError as e:
         raise _rule_error(e)
 
-    new_evidence = [e for e in draft.evidence_found if e not in state.evidence_found]
+    forced = game.force_clues(draft, case, suspect_id)  # safety net: let slip now
     sl = game.suspect_slice(case, draft, suspect_id)
+    offered = [c["id"] for c in sl["clues"]]
     history = storage.get_turns(game_id, suspect_id, limit=suspect.HISTORY_TURNS)
     evidence_lookup = {e.id: game.text_evidence(case, e.id, draft.lang) for e in case.evidence}
     name = game.text_suspect(case, suspect_id, draft.lang)["name"]
@@ -98,7 +99,8 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
         just_unlocked = [sec.content for sec in sus.secrets if sec.id in unlocked]
         r = suspect.respond(sl, history, player_message, suspect_id=suspect_id,
                             game_id=game_id, evidence_lookup=evidence_lookup,
-                            just_unlocked=just_unlocked, lang=draft.lang)
+                            just_unlocked=just_unlocked, lang=draft.lang,
+                            let_slip=[c.hint for c in forced])
     except (llm.LLMRateLimited, llm.LLMError) as e:
         rate_limited = isinstance(e, llm.LLMRateLimited)
         st = state.suspects[suspect_id]
@@ -114,6 +116,9 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
             "game": game.public_view(case, state),
         }
 
+    # clues the suspect reports it let slip -> evidence found
+    game.apply_mentions(draft, case, offered, r.mentioned)
+    new_evidence = [e for e in draft.evidence_found if e not in state.evidence_found]
     draft.cost_usd += r.cost_usd
     storage.save_game(draft)
     storage.add_turn(game_id, suspect_id, kind, player_text, r.reply, r.claims)

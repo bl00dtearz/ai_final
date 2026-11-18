@@ -23,6 +23,7 @@ class SuspectReply:
     reply: str
     emotion_hint: str
     claims: list[str] = field(default_factory=list)
+    mentioned: list[str] = field(default_factory=list)  # clue ids the reply let slip
     parsed_ok: bool = True     # False when we had to fall back to raw text
     llm_calls: int = 1
     cost_usd: float = 0.0
@@ -40,6 +41,13 @@ def build_system_prompt(sl: dict, admitting_now: bool = False) -> str:
     lies = _bullets([f"\"{claim}\"" for claim in sl["lies"]])
     admitted = _bullets(sl["unlocked_secrets"])
     shown = _bullets([f"{e['name']}: {e['description']}" for e in sl["presented_evidence"]])
+    clues = sl.get("clues") or []
+    slips = ""
+    if clues:
+        slips = ("\n=== THINGS YOU MIGHT LET SLIP (only if the conversation touches the topic; "
+                 "you are not hiding these, you just don't think of them unprompted) ===\n"
+                 + "\n".join(f"- [{c['id']}] {c['hint']}" for c in clues)
+                 + "\nIf your reply mentions one of these, put its id in \"mentioned\".\n")
     glossary = ""
     if sl.get("glossary"):
         pairs = "; ".join(f"{k} = {v}" for k, v in sl["glossary"].items())
@@ -71,7 +79,7 @@ Lies you keep telling:
 
 === WHAT YOU KNOW ===
 {_bullets(sl['knowledge'])}
-
+{slips}
 EVIDENCE THE DETECTIVE HAS SHOWN YOU
 {shown}
 
@@ -91,7 +99,7 @@ RULES
 
 OUTPUT FORMAT
 Return ONLY one JSON object, with no other text and no code fences:
-{{"reply": "<what you say>", "emotion_hint": "calm|nervous|angry|broken", "claims": ["<each factual statement you made in the reply, short, in English>"]}}"""
+{{"reply": "<what you say>", "emotion_hint": "calm|nervous|angry|broken", "claims": ["<each factual statement you made in the reply, short, in English>"], "mentioned": ["<ids from THINGS YOU MIGHT LET SLIP that your reply mentions, else empty>"]}}"""
 
 
 def _turn_to_user_text(turn: dict, evidence_lookup: dict[str, dict] | None = None) -> str:
@@ -134,10 +142,12 @@ def parse_reply(text: str) -> dict | None:
         return None
     emotion = data.get("emotion_hint")
     claims = data.get("claims")
+    mentioned = data.get("mentioned")
     return {
         "reply": data["reply"].strip(),
         "emotion_hint": emotion if emotion in EMOTIONS else "calm",
         "claims": [c for c in claims if isinstance(c, str)] if isinstance(claims, list) else [],
+        "mentioned": [m for m in mentioned if isinstance(m, str)] if isinstance(mentioned, list) else [],
     }
 
 
@@ -155,24 +165,29 @@ def fallback_text(text: str) -> str:
     return _FENCE.sub("", text.strip()).strip() or "..."
 
 
-def admission_note(just_unlocked: list[str]) -> str:
-    """Stage note added to the player's message on the turn a secret unlocks, so even a
-    small model actually admits it now instead of repeating its old lie."""
-    if not just_unlocked:
+def admission_note(just_unlocked: list[str], let_slip: list[str] | None = None) -> str:
+    """Stage note added to the player's message on the turn a secret unlocks (or a clue is
+    forced by the safety net), so even a small model says it now."""
+    parts = []
+    if just_unlocked:
+        parts.append("this has cornered you. In THIS reply, in your own voice and language, "
+                     "you admit the following: " + " ".join(just_unlocked))
+    if let_slip:
+        parts.append("in THIS reply you also let slip, as if it just came to mind: " + " ".join(let_slip))
+    if not parts:
         return ""
-    items = " ".join(just_unlocked)
-    return ("\n\n[Stage note, not spoken by the detective: this has cornered you. In THIS reply, "
-            f"in your own voice and language, you admit the following: {items}]")
+    return "\n\n[Stage note, not spoken by the detective: " + " Also, ".join(parts) + "]"
 
 
 def respond(sl: dict, history: list[dict], player_message: str, *, suspect_id: str,
             game_id: str | None = None, evidence_lookup: dict[str, dict] | None = None,
-            just_unlocked: list[str] | None = None, lang: str = "en") -> SuspectReply:
+            just_unlocked: list[str] | None = None, lang: str = "en",
+            let_slip: list[str] | None = None) -> SuspectReply:
     just_unlocked = just_unlocked or []
     if just_unlocked:
         # Secrets unlocked on this turn are admitted NOW (stage note), not "already".
         sl = {**sl, "unlocked_secrets": [s for s in sl["unlocked_secrets"] if s not in just_unlocked]}
-    player_message = player_message + admission_note(just_unlocked)
+    player_message = player_message + admission_note(just_unlocked, let_slip)
     messages = build_messages(sl, history, player_message, evidence_lookup,
                               admitting_now=bool(just_unlocked))
     tag = f"suspect:{suspect_id}:{lang}"  # the language part only matters for mock replies

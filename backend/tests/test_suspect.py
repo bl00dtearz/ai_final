@@ -54,7 +54,7 @@ def test_history_is_limited(case, state):
 ])
 def test_parse_good_json(text):
     assert suspect.parse_reply(text) == {"reply": "Hi.", "emotion_hint": "nervous",
-                                         "claims": ["I was home."]}
+                                         "claims": ["I was home."], "mentioned": []}
 
 
 @pytest.mark.parametrize("text", ["just words", '{"reply": "unterminated', '{"claims": []}',
@@ -64,8 +64,8 @@ def test_parse_bad_json(text):
 
 
 def test_parse_normalises_fields():
-    r = suspect.parse_reply('{"reply": "x", "emotion_hint": "furious", "claims": "nope"}')
-    assert r == {"reply": "x", "emotion_hint": "calm", "claims": []}
+    r = suspect.parse_reply('{"reply": "x", "emotion_hint": "furious", "claims": "nope", "mentioned": [1, "C1"]}')
+    assert r == {"reply": "x", "emotion_hint": "calm", "claims": [], "mentioned": ["C1"]}
 
 
 def test_fallback_text():

@@ -17,12 +17,10 @@ load_dotenv(REPO_ROOT / ".env")
 # Game rules
 MAX_QUESTIONS = 20
 
-# Checkpoint subset (PLAN.md section 5): the case file holds the full story,
-# but the game only exposes these suspects and evidence for now.
-CHECKPOINT = {
-    "active_suspects": ["juno", "silas"],
-    "active_evidence": ["E1", "E2"],
-}
+# Optional subset of the case to play (used for the 16 Nov checkpoint:
+# {"active_suspects": ["juno", "silas"], "active_evidence": ["E1", "E2"]}).
+# None = the full case.
+ACTIVE_SUBSET: dict | None = None
 
 
 @dataclass(frozen=True)

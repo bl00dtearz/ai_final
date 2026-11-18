@@ -9,8 +9,8 @@ import uuid
 
 from pydantic import BaseModel, Field
 
-from .config import CHECKPOINT, MAX_QUESTIONS
-from .models import LANGUAGE_NAMES, Case, Lang, Secret
+from .config import ACTIVE_SUBSET, MAX_QUESTIONS
+from .models import LANGUAGE_NAMES, Case, Clue, Lang, Secret, UnlockCondition
 
 # Nerves bumps (week 2 adds pressure detection and caught-lie bumps).
 NERVES_PER_QUESTION = 5
@@ -51,8 +51,9 @@ class GameState(BaseModel):
     evidence_found: list[str]
     suspects: dict[str, SuspectState]
     accusation: AccusationResult | None = None
-    cost_usd: float = 0.0
-    lang: Lang = "en"  # LLM cost of this game so far
+    cost_usd: float = 0.0  # LLM cost of this game so far
+    lang: Lang = "en"
+    clues_found: list[str] = Field(default_factory=list)
 
     @property
     def finished(self) -> bool:
@@ -62,11 +63,13 @@ class GameState(BaseModel):
 # ---------- helpers ----------
 
 def active_suspect_ids(case: Case) -> list[str]:
-    return [s.id for s in case.suspects if s.id in CHECKPOINT["active_suspects"]]
+    ids = [s.id for s in case.suspects]
+    return ids if ACTIVE_SUBSET is None else [i for i in ids if i in ACTIVE_SUBSET["active_suspects"]]
 
 
 def active_evidence_ids(case: Case) -> list[str]:
-    return [e.id for e in case.evidence if e.id in CHECKPOINT["active_evidence"]]
+    ids = [e.id for e in case.evidence]
+    return ids if ACTIVE_SUBSET is None else [i for i in ids if i in ACTIVE_SUBSET["active_evidence"]]
 
 
 def emotion_for(nerves: int) -> str:
@@ -83,8 +86,6 @@ def emotion_for(nerves: int) -> str:
 def _clamp(n: int) -> int:
     return max(0, min(100, n))
 
-
-# ---------- creating a game ----------
 
 # ---------- player-visible texts in the game's language ----------
 
@@ -120,6 +121,8 @@ def text_motive(case: Case, motive_id: str, lang: str) -> str:
         return tr.motives[motive_id]
     return next(m.label for m in case.motives if m.id == motive_id)
 
+
+# ---------- creating a game ----------
 
 def new_game(case: Case, lang: Lang = "en") -> GameState:
     active_ev = active_evidence_ids(case)
@@ -169,8 +172,8 @@ def present(state: GameState, case: Case, suspect_id: str, evidence_id: str) -> 
     return check_unlocks(state, case, suspect_id)
 
 
-def condition_met(secret: Secret, s: SuspectState) -> bool:
-    cond = secret.unlock_condition
+def cond_met(cond: UnlockCondition, s: SuspectState) -> bool:
+    """All parts must hold: every listed evidence was shown to this suspect, and nerves high enough."""
     if not all(e in s.presented for e in cond.evidence):
         return False
     if cond.nerves_at_least is not None and s.nerves < cond.nerves_at_least:
@@ -178,18 +181,70 @@ def condition_met(secret: Secret, s: SuspectState) -> bool:
     return True
 
 
+def condition_met(secret: Secret, s: SuspectState) -> bool:
+    return cond_met(secret.unlock_condition, s)
+
+
+def _reveal(state: GameState, case: Case, evidence_ids: list[str]) -> None:
+    active_ev = active_evidence_ids(case)
+    for eid in evidence_ids:
+        if eid in active_ev and eid not in state.evidence_found:
+            state.evidence_found.append(eid)
+
+
 def check_unlocks(state: GameState, case: Case, suspect_id: str) -> list[str]:
     s = state.suspects[suspect_id]
-    active_ev = active_evidence_ids(case)
     newly = []
     for sec in case.suspect(suspect_id).secrets:
         if sec.id not in s.unlocked and condition_met(sec, s):
             s.unlocked.append(sec.id)
             newly.append(sec.id)
-            for eid in sec.reveals_evidence:
-                if eid in active_ev and eid not in state.evidence_found:
-                    state.evidence_found.append(eid)
+            _reveal(state, case, sec.reveals_evidence)
     return newly
+
+
+# ---------- clues: evidence found by talking ----------
+
+def available_clues(case: Case, state: GameState, suspect_id: str) -> list[Clue]:
+    """Clues this suspect may let slip right now: not found yet, available, and
+    still useful (at least one of their evidence items is not found yet)."""
+    s = state.suspects[suspect_id]
+    active_ev = active_evidence_ids(case)
+    out = []
+    for clue in case.suspect(suspect_id).clues:
+        if clue.id in state.clues_found:
+            continue
+        if clue.available_when and not cond_met(clue.available_when, s):
+            continue
+        if all(e in state.evidence_found or e not in active_ev for e in clue.reveals_evidence):
+            continue
+        out.append(clue)
+    return out
+
+
+def force_clues(state: GameState, case: Case, suspect_id: str) -> list[Clue]:
+    """Safety net: clues whose `auto_unlock` holds are found now (the suspect is told
+    to let them slip in this reply). Keeps the case solvable even if the model never
+    mentions the clue on its own."""
+    s = state.suspects[suspect_id]
+    forced = [c for c in available_clues(case, state, suspect_id) if cond_met(c.auto_unlock, s)]
+    for clue in forced:
+        state.clues_found.append(clue.id)
+        _reveal(state, case, clue.reveals_evidence)
+    return forced
+
+
+def apply_mentions(state: GameState, case: Case, offered: list[str], mentioned: list[str]) -> list[str]:
+    """The suspect reported clue ids it mentioned. Only clues that were offered in this
+    turn's prompt count (the model can't unlock something it wasn't given)."""
+    found = []
+    for cid in mentioned:
+        if cid in offered and cid not in state.clues_found:
+            clue = next(c for sus in case.suspects for c in sus.clues if c.id == cid)
+            state.clues_found.append(cid)
+            _reveal(state, case, clue.reveals_evidence)
+            found.append(cid)
+    return found
 
 
 # ---------- what one suspect is allowed to know ----------
@@ -216,6 +271,7 @@ def suspect_slice(case: Case, state: GameState, suspect_id: str) -> dict:
         "presented_evidence": [case.evidence_item(e).model_dump(include={"name", "description"})
                                for e in s.presented],
         "others": [{"name": o.name, "role": o.role} for o in case.suspects if o.id != suspect_id],
+        "clues": [{"id": c.id, "hint": c.hint} for c in available_clues(case, state, suspect_id)],
         "nerves": s.nerves,
         "emotion": emotion_for(s.nerves),
         "language": LANGUAGE_NAMES[state.lang],

@@ -68,6 +68,18 @@ class Lie(BaseModel):
     truth: str
 
 
+class Clue(BaseModel):
+    """Something a suspect may let slip in conversation (PLAN.md: "discovered by asking
+    the right suspects"). The suspect reports it in its JSON (`mentioned`) and the server
+    adds `reveals_evidence`. Safety net: when `auto_unlock` holds, the suspect is told to
+    let it slip, so the case can always be solved."""
+    id: str
+    hint: str
+    reveals_evidence: list[str] = Field(min_length=1)
+    available_when: UnlockCondition | None = None  # None = from the start
+    auto_unlock: UnlockCondition
+
+
 class Secret(BaseModel):
     id: str
     content: str
@@ -85,6 +97,7 @@ class Suspect(BaseModel):
     public_story: str
     lies: list[Lie] = Field(default_factory=list)
     secrets: list[Secret] = Field(default_factory=list)
+    clues: list[Clue] = Field(default_factory=list)
     nerves_start: int = Field(ge=0, le=100)
     voice_blip_pitch: float = 1.0
 
@@ -166,13 +179,18 @@ class Case(BaseModel):
 
         item_ids: list[str] = []
         for s in self.suspects:
-            item_ids += [lie.id for lie in s.lies] + [sec.id for sec in s.secrets]
+            item_ids += [lie.id for lie in s.lies] + [sec.id for sec in s.secrets] + [c.id for c in s.clues]
             for sec in s.secrets:
                 for eid in sec.unlock_condition.evidence + sec.reveals_evidence:
                     if eid not in evidence_ids:
                         raise ValueError(f"secret {sec.id}: unknown evidence {eid!r}")
+            for clue in s.clues:
+                conds = [clue.auto_unlock] + ([clue.available_when] if clue.available_when else [])
+                for eid in clue.reveals_evidence + [e for c in conds for e in c.evidence]:
+                    if eid not in evidence_ids:
+                        raise ValueError(f"clue {clue.id}: unknown evidence {eid!r}")
         if len(item_ids) != len(set(item_ids)):
-            raise ValueError("duplicate lie/secret id")
+            raise ValueError("duplicate lie/secret/clue id")
 
         # a translation must cover exactly the same ids
         for lang, tr in self.i18n.items():
