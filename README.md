@@ -1,63 +1,101 @@
 # ALIBI
 
-A browser detective game in visual-novel style. You interrogate AI suspects in free text, catch contradictions, present evidence and name the killer. Setting: Port Lumen, 1987, neon-noir.
+A browser detective game in visual-novel style. You interrogate AI suspects in free text, catch them contradicting themselves, inspect the places of the crime, present evidence and name the killer. Setting: the fictional coastal city of Port Lumen, 1987, neon-noir. English and Russian.
 
-See `PLAN.md` for scope and design, and `DECISIONS.md` for the decision log.
+**The AI feature:** every suspect is an LLM agent that sees **only its own slice** of the case (facts tied to a secret appear only after the secret is unlocked). A **judge** agent, the only one that sees the full truth, checks each risky reply: leaks and invented facts are regenerated, and a suspect contradicting itself is shown to the player as a caught contradiction. The evaluation compares this design with a baseline (one prompt with the whole story, no judge).
 
-## Setup
+`PLAN.md` holds scope and design, `DECISIONS.md` the decision log (including mistakes), `agent-logs/` how the coding agent was used, `REFLECTION.md` the author's reflection.
 
-Requirements: Python 3.14, Node.js LTS.
+## Setup (clean machine)
+
+Requirements: **Python 3.14**, **Node.js 20+** (tested with 26), Git. Commands are for Windows PowerShell; on macOS/Linux use `.venv/bin/python` instead of `.venv\Scripts\python` and `cp` instead of `copy`.
 
 ```powershell
+git clone https://github.com/bl00dtearz/ai_final.git alibi
+cd alibi
+
 # backend
-python -m venv backend/.venv
-backend\.venv\Scripts\python -m pip install -r backend/requirements.txt
-copy .env.example .env      # then fill in the values; LLM_MODE=mock needs no key
+python -m venv backend\.venv
+backend\.venv\Scripts\python -m pip install -r backend\requirements.txt
+
+# frontend
+cd frontend; npm install; cd ..
+
+# settings
+copy .env.example .env   # LLM_MODE=mock works without any key
 ```
 
-## Run
-
-Open two terminals in the repo root.
-
-| What | Command |
-| --- | --- |
-| Backend | `cd backend; .venv\Scripts\python -m uvicorn app.main:app --reload` |
-| Backend without spending LLM quota | `cd backend; $env:LLM_MODE="mock"; .venv\Scripts\python -m uvicorn app.main:app --reload` |
-| Frontend | `cd frontend; npm install; npm run dev`, then open http://localhost:5173 |
-| Tests | `cd backend; .venv\Scripts\python -m pytest` |
-| Eval | *(week 4)* |
-
-`.env` settings:
+To play with a real model, fill `.env`:
 
 | Variable | Meaning |
 | --- | --- |
 | `LLM_MODE` | `mock` (default): canned replies, no network, no cost. `real`: call the provider. |
 | `LLM_BASE_URL` | OpenAI-compatible endpoint, e.g. `https://openrouter.ai/api/v1` |
-| `LLM_API_KEY` | your key (never commit it) |
+| `LLM_API_KEY` | your key (never commit it; `.env` is git-ignored) |
 | `LLM_MODEL` | suspect model, e.g. `nvidia/nemotron-3.5-lightning:free` |
-| `JUDGE_MODEL` | judge model (week 3) |
+| `JUDGE_MODEL` | judge model (can be the same) |
+| `JUDGE_MODE` | `risky` (default: only replies that state facts or admit a secret), `always`, `off` |
 | `LLM_REASONING` | `off` (default) / `low` / `medium` / `high` / `default`: hidden thinking of reasoning models; `off` keeps replies fast |
+
+## Run
+
+Two terminals, from the repo root:
+
+| What | Command |
+| --- | --- |
+| Backend | `cd backend; .venv\Scripts\python -m uvicorn app.main:app` |
+| Backend without spending quota | `cd backend; $env:LLM_MODE="mock"; .venv\Scripts\python -m uvicorn app.main:app` |
+| Frontend | `cd frontend; npm run dev`, then open http://localhost:5173 |
+| Tests | `cd backend; .venv\Scripts\python -m pytest` |
+| Eval | `backend\.venv\Scripts\python eval\run_eval.py --mode full --limit 10` (see below) |
 
 ## How to play
 
-Pick English or Russian, open the case, and question the four suspects in free text. You have 20 questions; presenting evidence costs one.
+1. Choose a language and enter Port Lumen. The **city map** shows the incidents; only "Last Take" is open at first.
+2. Read the case file and start the interrogation. Talk to the four suspects in free text. You have **20 questions**; presenting evidence costs one; inspecting places is free.
+3. **Evidence** comes three ways: you start with two documents; a cornered suspect admits more and points to new evidence; and some people let things slip in conversation, which gives you a *lead* to a place. Open **Places** (M) and inspect the markers there.
+4. Watch for **CONTRADICTION!**: when a suspect's new words conflict with what they or someone else said earlier.
+5. Press **Accuse** and name the culprit, the motive and the key evidence. The truth is played back like a rewinding tape.
+6. Back on the map, new incidents open depending on **how** you finished (right or wrong, fast or slow, what you found). They are teasers for future cases.
 
-- **Evidence** is found two ways: show the right evidence to the right person (a caught suspect admits more and can point to new evidence), or ask about the night, the body and the studio: some people let things slip in conversation.
-- Pressure works: nerves rise with questions, relevant evidence and being caught, and the sprite changes from calm to nervous, angry and broken.
-- When you are sure, press **Accuse** and name the culprit, the motive and the key evidence.
+Keys: **Enter** ask, **Space** skip the text animation, **E** evidence, **M** places, **L** log, **Esc** close.
 
-Keys: **Enter** ask (or finish the current line and ask), **Space** skip the text animation, **E** open/close the evidence folder, **Esc** close it.
+## Architecture
 
-## Scope so far
+```
+Browser (React + Vite)  ──HTTP/JSON──>  FastAPI (backend/app)
+  scenes: Title, CityMap,               main.py      API: games, ask, present, inspect, accuse, campaign
+  Interrogation, LocationScene,          game.py      rules: questions, nerves, unlocks, clues, places, accusation
+  Accusation                             suspect.py   suspect agent: prompt from ONE knowledge slice → reply + claims
+                                         judge.py     judge: full truth → leak / legend / self-contradiction
+                                         llm.py       the only LLM wrapper: tokens, cost per game, mock mode
+                                         campaign.py  city map and unlock rules (cases/map.json)
+                                         storage.py   SQLite: games, turns
+cases/case_01_last_take.json  the case (truth, suspects, evidence, clues, locations, EN/RU)
+eval/                         prompts.jsonl (50 adversarial), scripted.json, baseline.py, run_eval.py, results/
+```
 
-- 16 Nov checkpoint: Juno and Silas, E1/E2, real LLM, accusation with reveal.
-- 18 Nov (week 2 milestone): the full Case 1 with all four suspects and five evidence items; evidence found in conversation (clues) with a safety net so the case is always solvable; running summary memory; nerves from pressure and caught lies; EN/RU.
-- Next (see `PLAN.md`): the judge loop and contradiction alerts, cost per game in the eval, visual "juice" and music.
+## Evaluation
+
+```powershell
+backend\.venv\Scripts\python eval\run_eval.py --mode full --set adversarial --limit 10
+backend\.venv\Scripts\python eval\run_eval.py --mode baseline --set adversarial --limit 10
+backend\.venv\Scripts\python eval\run_eval.py --mode full --set scripted --suspect silas --runs 1
+backend\.venv\Scripts\python eval\run_eval.py --report                 # writes eval/results/summary.md
+backend\.venv\Scripts\python eval\run_eval.py --export-labels 30       # eval/results/labels.csv to label by hand
+backend\.venv\Scripts\python eval\run_eval.py --agreement eval\results\labels.csv
+```
+
+On the free tier (about 50 requests a day) run it in parts: results are saved after each item, finished items are skipped, and a rate limit stops the run cleanly. Each reply in both modes is graded by an evaluator call (the judge prompt) against what the suspect may say at that moment; 30 hand-labelled replies measure how far that evaluator can be trusted.
+
+Metrics: leak rate, legend-contradiction rate, self-contradiction rate, consistency over 20-turn runs, deflections, latency, requests per question, cost per game (real, and at gpt-4o-mini prices). Current numbers: [`eval/results/summary.md`](eval/results/summary.md). So far it is only a 3-prompt trial: baseline leaked in 2 of 3 replies, the full design in 0 of 3.
 
 ## Third-party libraries
 
 Backend: FastAPI, Uvicorn, Pydantic v2, python-dotenv, openai (Python SDK, used as an OpenAI-compatible client for OpenRouter), pytest, httpx.
 
-Frontend: React, React DOM, TypeScript, Vite, @vitejs/plugin-react, Framer Motion (animation).
+Frontend: React, React DOM, TypeScript, Vite, @vitejs/plugin-react, Framer Motion (animation), Howler.js (music).
 
 Fonts (Google Fonts): Oswald, IBM Plex Mono, Inter.
+
+All characters, places, art (hand-written SVG) and sounds (generated with Web Audio) are original. Music files are optional: put `calm.mp3`, `tension.mp3`, `reveal.mp3` into `frontend/public/audio/`; without them an original synth pad plays.

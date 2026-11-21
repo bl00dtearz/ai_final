@@ -49,7 +49,7 @@ agent-logs/  PLAN.md  CLAUDE.md  DECISIONS.md  REFLECTION.md  README.md
 - Secrets unlock only when their `unlock_condition` in the case file is met (e.g. specific evidence shown, or nerves ≥ threshold).
 - Contradiction alert: when a reply conflicts with an earlier statement of the same suspect or with a witness statement the player has heard, the API returns a `contradiction` object (which two statements) and the UI plays the contradiction effect.
 - Accusation: player picks culprit + motive + key evidence. Server compares to the truth and returns a verdict, a score and the full reveal.
-- Suspects answer in the language the player writes in. UI text is English for now.
+- Suspects answer in the language chosen on the title screen (English or Russian; see DECISIONS.md). UI text is in both languages.
 
 ## AI design (keep exactly this structure)
 
