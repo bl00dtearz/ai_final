@@ -61,9 +61,9 @@ agent-logs/  PLAN.md  CLAUDE.md  DECISIONS.md  REFLECTION.md  README.md
 
 This is the part that must feel special. **No card grids, no dashboard layout, no generic SaaS look.**
 
-**Setting and mood:** neon-noir, the fictional coastal city of Port Lumen, 1987. Rain, neon signs, cassette tapes, CRT glow. Synthwave palette.
+**Setting and mood:** graphic-novel noir (changed from neon-noir on 21 Nov, see DECISIONS.md), the fictional coastal city of Port Lumen, 1987. Rain, a single warm lamp, cigarette smoke, cassette tapes, deep shadows. Hand-inked painted art.
 
-**Palette:** deep night blue-black background (#0B0D17), neon magenta (#FF2E88) for danger and contradiction, cyan (#2DE2E6) for the player and UI accents, warm amber (#FFB000) for evidence. Keep it to these plus neutrals.
+**Palette:** warm black background (#0E0C0B), dried-blood red (#C23B3B) for danger and contradiction, paper cream (#E8D9B8) for the player and UI accents, brass (#D9A03F) for evidence. No neon glow: text sits on soft shadows. Keep it to these plus neutrals.
 
 **Typography:** a condensed display face for names and big moments (e.g. "Bebas Neue" or "Oswald"), a typewriter/mono face for case files and evidence ("IBM Plex Mono" or "Special Elite"), a clean sans for dialogue ("Inter"). Load from Google Fonts.
 
@@ -82,7 +82,7 @@ This is the part that must feel special. **No card grids, no dashboard layout, n
 - **Accusation:** dramatic dark screen, the player selects culprit / motive / evidence from the case-file folder, a pause, then the reveal with the true timeline animated as a tape rewinding.
 - High nerves: sprite shakes slightly, sweat/glitch overlay.
 
-**Placeholder art (until real art exists):** if `/assets/characters/<id>/<emotion>.png` is missing, render a stylized SVG character: a silhouette bust with a distinct color, hair shape and accessory per suspect, and simple expression changes (eyebrows, mouth, eye glints) for the 4 emotions. It must look intentional, not like a grey box.
+**Character art:** painted portraits in `/assets/characters/<id>/<emotion>.webp`. **Fallback:** if a file is missing, render a stylized SVG character: a silhouette bust with a distinct color, hair shape and accessory per suspect, and simple expression changes (eyebrows, mouth, eye glints) for the 4 emotions. It must look intentional, not like a grey box.
 
 **Quality bar:** smooth 60 fps animations, no layout jumps, works at 1280×720 and up, keyboard playable (Enter to send, Space to skip, E for evidence), respects `prefers-reduced-motion` (replace shake/flash with a fade).
 

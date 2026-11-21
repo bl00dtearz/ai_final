@@ -30,19 +30,19 @@
   font-size: clamp(90px, 16vw, 200px);
   font-weight: 700;
   line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 3px var(--cyan);
-  filter: drop-shadow(0 0 10px rgba(45, 226, 230, 0.8)) drop-shadow(0 0 40px rgba(45, 226, 230, 0.4));
+  color: var(--paper);
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.6), 0 12px 40px rgba(0, 0, 0, 0.9);
 }
 
-/* magenta ghost copy that glitches sideways now and then */
+/* blood-red offset copy that slips sideways now and then, like a bad print */
 .logo::after {
   content: attr(data-text);
   position: absolute;
   inset: 0;
-  -webkit-text-stroke: 3px var(--magenta);
-  opacity: 0.7;
-  mix-blend-mode: screen;
+  color: var(--danger);
+  text-shadow: none;
+  opacity: 0;
+  z-index: -1;
   animation: glitch 4s infinite steps(1);
 }
 
@@ -53,7 +53,11 @@
     transform: translate(0);
     clip-path: inset(0 0 0 0);
   }
+  89% {
+    opacity: 0;
+  }
   90% {
+    opacity: 0.8;
     transform: translate(-6px, 2px);
     clip-path: inset(20% 0 50% 0);
   }
@@ -62,9 +66,21 @@
     clip-path: inset(60% 0 10% 0);
   }
   96% {
+    opacity: 0.8;
     transform: translate(-3px, 0);
     clip-path: inset(5% 0 80% 0);
   }
+  97% {
+    opacity: 0;
+  }
+}
+
+.center[data-intro='true'] .logo {
+  font-size: clamp(56px, 9vw, 110px);
+}
+
+.center[data-intro='true'] .tagline {
+  margin-bottom: 18px;
 }
 
 .tagline {
@@ -73,8 +89,8 @@
   font-size: 16px;
   letter-spacing: 6px;
   text-transform: uppercase;
-  color: var(--magenta);
-  text-shadow: var(--glow-magenta);
+  color: var(--ink-dim);
+  text-shadow: 0 1px 3px #000;
 }
 
 .menu {
@@ -87,6 +103,7 @@
 .langRow {
   display: flex;
   border: 1px solid var(--ink-faint);
+  background: rgba(14, 12, 11, 0.7);
 }
 
 .lang {
@@ -102,7 +119,7 @@
 
 .lang[data-on='true'] {
   color: var(--night);
-  background: var(--cyan);
+  background: var(--accent);
 }
 
 .cta {
@@ -111,11 +128,10 @@
   font-size: 26px;
   letter-spacing: 4px;
   text-transform: uppercase;
-  color: var(--night);
-  background: var(--magenta);
-  border: none;
-  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-  box-shadow: var(--glow-magenta);
+  color: var(--paper);
+  background: #7d1f1f;
+  border: 1px solid #a83232;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: transform 0.15s, filter 0.15s;
 }
 
@@ -130,19 +146,45 @@
 
 .error {
   font-family: var(--font-mono);
-  color: var(--magenta);
+  color: var(--danger);
 }
 
 .caseFile {
   position: relative;
-  max-width: 720px;
+  max-width: 760px;
   padding: 40px 44px 32px;
+  color: var(--paper-ink);
   background:
-    repeating-linear-gradient(0deg, rgba(255, 176, 0, 0.03) 0 2px, transparent 2px 6px),
-    linear-gradient(160deg, #2a2216, #1a160f);
-  border: 1px solid rgba(255, 176, 0, 0.45);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+    radial-gradient(ellipse at 80% 10%, rgba(120, 80, 30, 0.18), transparent 50%),
+    radial-gradient(ellipse at 10% 90%, rgba(90, 60, 20, 0.2), transparent 45%),
+    var(--paper);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
   text-align: left;
+}
+
+/* the victim's photo, paper-clipped to the case file */
+.victim {
+  float: right;
+  width: 170px;
+  margin: 8px 0 12px 24px;
+  padding: 6px 6px 22px;
+  background: #f3ead6;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+  transform: rotate(3deg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: center;
+  color: var(--paper-ink);
+}
+
+.victim img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 15%;
+  background: #1a1512;
+  filter: grayscale(0.5) sepia(0.3) contrast(1.1);
 }
 
 .stamp {
@@ -154,10 +196,10 @@
   font-size: 12px;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: var(--amber);
-  border: 2px solid var(--amber);
-  transform: rotate(4deg);
-  opacity: 0.85;
+  color: #8e2323;
+  border: 2px solid #8e2323;
+  transform: rotate(-4deg);
+  opacity: 0.8;
 }
 
 .caseTitle {
@@ -166,8 +208,7 @@
   font-size: 44px;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: var(--amber);
-  text-shadow: var(--glow-amber);
+  color: var(--paper-ink);
 }
 
 .intro {
@@ -175,5 +216,5 @@
   font-family: var(--font-mono);
   font-size: 16px;
   line-height: 1.7;
-  color: var(--ink);
+  color: var(--paper-ink);
 }

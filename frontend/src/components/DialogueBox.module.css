@@ -11,9 +11,9 @@
   padding: 8px 14px;
   font-family: var(--font-body);
   font-size: 15px;
-  color: var(--cyan);
-  background: rgba(11, 13, 23, 0.85);
-  border-right: 3px solid var(--cyan);
+  color: var(--accent);
+  background: rgba(14, 12, 11, 0.85);
+  border-right: 3px solid var(--accent);
   text-align: right;
 }
 
@@ -21,15 +21,15 @@
   position: relative;
   min-height: 190px;
   padding: 34px 32px 14px;
-  background: linear-gradient(180deg, rgba(18, 21, 42, 0.92), rgba(11, 13, 23, 0.96));
-  border: 1px solid rgba(45, 226, 230, 0.35);
-  border-top: 2px solid var(--cyan);
-  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.6), inset 0 1px 30px rgba(45, 226, 230, 0.06);
+  background: linear-gradient(180deg, rgba(23, 19, 15, 0.92), rgba(14, 12, 11, 0.96));
+  border: 1px solid rgba(232, 217, 184, 0.35);
+  border-top: 2px solid var(--accent);
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.6), inset 0 1px 30px rgba(232, 217, 184, 0.06);
   backdrop-filter: blur(4px);
 }
 
 .box[data-kind='system'] {
-  border-top-color: var(--amber);
+  border-top-color: var(--evidence);
 }
 
 .namePlate {
@@ -42,13 +42,13 @@
   letter-spacing: 3px;
   text-transform: uppercase;
   color: var(--night);
-  background: var(--magenta);
+  background: var(--danger);
   clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-  box-shadow: var(--glow-magenta);
+  box-shadow: var(--glow-danger);
 }
 
 .box[data-kind='system'] .namePlate {
-  background: var(--amber);
+  background: var(--evidence);
 }
 
 .text {
@@ -61,7 +61,7 @@
 }
 
 .caret {
-  color: var(--cyan);
+  color: var(--accent);
   animation: caret 0.8s steps(1) infinite;
 }
 
@@ -103,14 +103,14 @@
   align-items: center;
   gap: 10px;
   padding-top: 10px;
-  border-top: 1px dashed rgba(154, 157, 184, 0.25);
+  border-top: 1px dashed rgba(168, 156, 136, 0.25);
 }
 
 .chevron {
   font-family: var(--font-display);
   font-size: 26px;
-  color: var(--cyan);
-  text-shadow: var(--glow-cyan);
+  color: var(--accent);
+  text-shadow: var(--glow-accent);
 }
 
 .input {
@@ -118,11 +118,11 @@
   padding: 8px 0;
   font-family: var(--font-body);
   font-size: 18px;
-  color: var(--cyan);
+  color: var(--accent);
   background: transparent;
   border: none;
   outline: none;
-  caret-color: var(--cyan);
+  caret-color: var(--accent);
 }
 
 .input::placeholder {
@@ -136,14 +136,14 @@
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--night);
-  background: var(--cyan);
+  background: var(--accent);
   border: none;
   clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
   transition: opacity 0.15s, box-shadow 0.15s;
 }
 
 .send:hover:not(:disabled) {
-  box-shadow: var(--glow-cyan);
+  box-shadow: var(--glow-accent);
 }
 
 .send:disabled {

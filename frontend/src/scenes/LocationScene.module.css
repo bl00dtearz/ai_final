@@ -36,21 +36,21 @@
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--ink-dim);
-  background: rgba(11, 13, 23, 0.8);
+  background: rgba(14, 12, 11, 0.8);
   border: 1px solid var(--ink-faint);
   clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
 }
 
 .tabs button[data-on='true'] {
-  color: var(--amber);
-  border-color: var(--amber);
-  text-shadow: var(--glow-amber);
+  color: var(--evidence);
+  border-color: var(--evidence);
+  text-shadow: var(--glow-evidence);
 }
 
 .tabs .back {
   color: var(--night);
-  background: var(--cyan);
-  border-color: var(--cyan);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .dot {
@@ -60,11 +60,20 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--amber);
-  box-shadow: var(--glow-amber);
+  background: var(--evidence);
+  box-shadow: var(--glow-evidence);
 }
 
 /* ---------- hotspots ---------- */
+.spots {
+  z-index: 6;
+  pointer-events: none;
+}
+
+.spots .hotspot {
+  pointer-events: auto;
+}
+
 .hotspot {
   position: absolute;
   z-index: 6;
@@ -80,8 +89,8 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 2px solid var(--amber);
-  box-shadow: var(--glow-amber), inset 0 0 12px rgba(255, 176, 0, 0.4);
+  border: 2px solid var(--evidence);
+  box-shadow: var(--glow-evidence), inset 0 0 12px rgba(217, 160, 63, 0.4);
   animation: pulse 2s infinite ease-in-out;
 }
 
@@ -96,6 +105,11 @@
   border-style: dashed;
   box-shadow: none;
   animation: none;
+}
+
+.hotspot[data-up='true'] .label {
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 
 @keyframes pulse {
@@ -116,8 +130,8 @@
   font-size: 12px;
   letter-spacing: 1px;
   color: var(--ink);
-  background: rgba(11, 13, 23, 0.85);
-  border: 1px solid rgba(255, 176, 0, 0.35);
+  background: rgba(14, 12, 11, 0.85);
+  border: 1px solid rgba(217, 160, 63, 0.35);
   opacity: 0.85;
   transition: opacity 0.15s;
 }
@@ -125,7 +139,7 @@
 .hotspot:hover .label,
 .hotspot:focus-visible .label {
   opacity: 1;
-  border-color: var(--amber);
+  border-color: var(--evidence);
 }
 
 /* ---------- caption and note ---------- */
@@ -136,8 +150,8 @@
   z-index: 8;
   max-width: 520px;
   padding: 16px 20px;
-  background: rgba(11, 13, 23, 0.88);
-  border-left: 3px solid var(--amber);
+  background: rgba(14, 12, 11, 0.88);
+  border-left: 3px solid var(--evidence);
 }
 
 .caption h2 {
@@ -146,8 +160,8 @@
   font-size: 30px;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: var(--amber);
-  text-shadow: var(--glow-amber);
+  color: var(--evidence);
+  text-shadow: var(--glow-evidence);
 }
 
 .caption p {
@@ -173,9 +187,9 @@
   padding: 30px 24px 22px;
   font-family: var(--font-mono);
   background:
-    repeating-linear-gradient(0deg, rgba(255, 176, 0, 0.03) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(0deg, rgba(217, 160, 63, 0.03) 0 2px, transparent 2px 6px),
     linear-gradient(160deg, #2a2216, #1a160f);
-  border: 1px solid rgba(255, 176, 0, 0.5);
+  border: 1px solid rgba(217, 160, 63, 0.5);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
 }
 
@@ -189,7 +203,7 @@
   font-size: 24px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--amber);
+  color: var(--evidence);
 }
 
 .note p {
@@ -204,7 +218,7 @@
   right: 10px;
   background: none;
   border: none;
-  color: var(--amber);
+  color: var(--evidence);
 }
 
 .toast {
@@ -218,8 +232,8 @@
   font-size: 24px;
   letter-spacing: 2px;
   color: var(--night);
-  background: var(--amber);
-  box-shadow: var(--glow-amber);
+  background: var(--evidence);
+  box-shadow: var(--glow-evidence);
   white-space: nowrap;
 }
 

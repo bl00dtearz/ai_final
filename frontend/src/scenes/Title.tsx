@@ -26,11 +26,11 @@ export function Title({
   const t = STRINGS[lang]
   return (
     <div className={styles.root}>
-      <SceneBackground dim />
+      <SceneBackground image="/assets/ui/title.jpg" />
       <div className={styles.corner}>
         <MuteToggle t={t} />
       </div>
-      <div className={styles.center}>
+      <div className={styles.center} data-intro={game !== null}>
         <motion.h1
           className={styles.logo}
           initial={{ opacity: 0, letterSpacing: '0.6em' }}
@@ -78,6 +78,10 @@ export function Title({
               animate={{ opacity: 1, y: 0, rotate: 0 }}
             >
               <div className={styles.stamp}>{t.caseFile}</div>
+              <figure className={styles.victim}>
+                <img src="/assets/characters/vale/portrait.webp" alt="" />
+                <figcaption>{t.victim}</figcaption>
+              </figure>
               <h2 className={styles.caseTitle}>{game.title}</h2>
               <p className={styles.intro}>{game.intro}</p>
               <button className={styles.cta} onClick={onBegin} autoFocus>

@@ -6,7 +6,7 @@ import { api, ApiError, type GameView } from '../api'
 import { cue } from '../audio/sound'
 import { MuteToggle, TapeCounter } from '../components/Hud'
 import type { Place } from '../components/LocationArt'
-import { SceneBackground } from '../components/SceneBackground'
+import { CoverFrame, SceneBackground } from '../components/SceneBackground'
 import { STRINGS } from '../i18n'
 import styles from './LocationScene.module.css'
 
@@ -78,11 +78,13 @@ export function LocationScene({
         </div>
       </header>
 
+      <CoverFrame className={styles.spots}>
       {loc.hotspots.map((h) => (
         <button
           key={h.id}
           className={styles.hotspot}
           data-status={h.status}
+          data-up={h.y > 80}
           style={{ left: `${h.x}%`, top: `${h.y}%` }}
           onClick={() => inspect(h.id, h.label)}
           aria-label={h.label}
@@ -94,6 +96,7 @@ export function LocationScene({
           </span>
         </button>
       ))}
+      </CoverFrame>
 
       <section className={styles.caption}>
         <h2>{loc.name}</h2>

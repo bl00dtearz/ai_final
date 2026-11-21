@@ -2,6 +2,14 @@
 
 New direction (replaces the neon look): **graphic-novel noir**, Port Lumen in 1987. Scenes have dark rooms, a single warm lamp, rain on the windows, cigarette smoke, deep shadows and muted colours. Characters are drawn in a hand-inked comic style and show strong emotions.
 
+## Status (21 Nov)
+
+Done and in the game: 16 character sprites, the victim's portrait, 4 of 5 places (interrogation room, control room, Vale's office, tape archive), the title screen (the precinct lobby) and 5 evidence photos. The city map is drawn in code as a paper map on a cork board.
+
+**Still needed:** the **Front Desk** of the studio (see the corrected prompt below). The first try came out as a police station lobby, which is now the title screen. Until the new picture arrives, the game shows the old SVG scene toned down to the noir palette.
+
+Raw images are processed by `art/process_art.py`. It cuts the emotion sheets, resizes the pictures and adds the chalk outline to the crime scene.
+
 The prompts are in English because most image generators work best with English text. Paste the **style block** at the start of every prompt so all pictures look like one game.
 
 ## Style block (paste into every prompt)
@@ -19,7 +27,7 @@ neon, cyberpunk, anime, chibi, 3d render, photo, text, letters, watermark, logo,
 
 These work in the game **right away**: put the file in the right folder and the game uses it instead of the SVG figure.
 
-- **Path:** `frontend/public/assets/characters/<id>/<emotion>.png`
+- **Path:** `frontend/public/assets/characters/<id>/<emotion>.webp` (made from your PNG by `art/process_art.py`)
 - **Emotions:** `calm`, `nervous`, `angry`, `broken`
 - **Format:** PNG with a **transparent background**, portrait 4:5, about 800×1000 px. Show the character as a half-body bust, centred, in a 3/4 turn, at the same size and position in all 4 images.
 - **How to keep one face in all 4 images:**
@@ -99,10 +107,10 @@ Must show: **a work table with an ashtray and open reels**, **an archive log boo
 [style block], wide shot of a narrow tape archive room, metal shelves from floor to ceiling full of labeled tape reel boxes, one bare light bulb, a small work table with a pulled-out chair, a full ashtray and several open reel boxes, a log book on a clipboard hanging on a nail, a thin plaster wall with cracks, dust in the air, empty room, 16:9
 ```
 
-### front_desk: night guard's front desk
-Must show: **four CRT monitors**, **a coffee cup on a saucer**, **the loading dock door in the back**.
+### front_desk: night guard's front desk (at the recording studio, NOT a police station)
+Must show: **four CRT monitors**, **a coffee cup on a saucer**, **the loading dock door in the back**. No police signs, flags or badges: this is the lobby of the record company Lumen Sound.
 ```
-[style block], wide shot of a building lobby front desk at night in 1987, a guard desk with a sign-in book, four small black-and-white CRT security monitors showing entrance, lobby, corridor and loading dock, a cold coffee cup on a saucer, in the background a heavy metal back door marked loading dock slightly ajar to a rainy alley, fluorescent light flickering, empty room, 16:9
+[style block], wide shot of the small night lobby of a 1980s recording studio, a private security guard's desk with an open sign-in book, a stack of four small black-and-white CRT security monitors on the desk showing grainy corridors, a cold coffee cup on a saucer next to them, framed gold records and band posters on the wood-panelled walls, in the back of the room a heavy grey metal service door with a push bar, slightly ajar, rain and a dark alley visible through the gap, one green desk lamp, flickering fluorescent tube, empty room, no police, no flags, no readable text, 16:9
 ```
 
 ## 3. Screens: map and title

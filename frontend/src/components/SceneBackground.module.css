@@ -10,11 +10,40 @@
   filter: brightness(0.35) saturate(0.6);
 }
 
-.room {
+.cover {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, calc(100vh * 16 / 9));
+  height: max(100vh, calc(100vw * 9 / 16));
+  transform: translate(-50%, -50%);
+}
+
+.painting {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  user-select: none;
+  animation: breathe 18s ease-in-out infinite alternate;
+}
+
+/* very slow push-in, so the still painting feels like a camera shot */
+@keyframes breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.035);
+  }
+}
+
+/* SVG fallback art (places without a painting yet) toned down to the noir palette */
+.svgArt {
+  position: absolute;
+  inset: 0;
+  filter: grayscale(0.75) sepia(0.45) brightness(0.8) contrast(1.1);
 }
 
 .neonSign {
@@ -22,9 +51,9 @@
   font-size: 64px;
   letter-spacing: 10px;
   fill: none;
-  stroke: var(--magenta);
+  stroke: var(--danger);
   stroke-width: 2.5px;
-  filter: drop-shadow(0 0 6px var(--magenta)) drop-shadow(0 0 18px var(--magenta));
+  filter: drop-shadow(0 0 6px var(--danger)) drop-shadow(0 0 18px var(--danger));
   animation: flicker 7s infinite steps(1);
 }
 
@@ -78,20 +107,20 @@
   }
 }
 
-/* Diagonal rain streaks, two layers at different speeds. */
+/* Thin rain streaks, two layers at different speeds. */
 .rain,
 .rain::after {
   position: absolute;
   inset: -50%;
   pointer-events: none;
   background-image: repeating-linear-gradient(
-    105deg,
+    100deg,
     transparent 0 46px,
-    rgba(45, 226, 230, 0.09) 46px 47px,
+    rgba(220, 225, 235, 0.06) 46px 47px,
     transparent 47px 93px
   );
   background-size: 93px 240px;
-  animation: rain 0.55s linear infinite;
+  animation: rain 0.6s linear infinite;
 }
 
 .rain::after {
@@ -99,26 +128,46 @@
   inset: 0;
   opacity: 0.6;
   background-size: 61px 180px;
-  animation-duration: 0.8s;
+  animation-duration: 0.85s;
 }
 
 @keyframes rain {
   to {
-    background-position: -40px 240px;
+    background-position: -30px 240px;
   }
 }
 
-.scanlines {
+/* film grain: SVG noise, slightly jittered */
+.grain {
   position: absolute;
-  inset: 0;
+  inset: -10%;
   pointer-events: none;
-  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
-  mix-blend-mode: multiply;
+  opacity: 0.13;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(4) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-2%, -1%); }
+  100% { transform: translate(0, 0); }
 }
 
 .vignette {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 40% 45%, transparent 45%, rgba(5, 6, 12, 0.85) 100%);
+  background:
+    radial-gradient(ellipse at 45% 40%, transparent 40%, rgba(8, 6, 5, 0.85) 100%),
+    linear-gradient(to bottom, transparent 55%, rgba(8, 6, 5, 0.55) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painting,
+  .grain {
+    animation: none;
+  }
 }

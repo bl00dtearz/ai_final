@@ -6,7 +6,7 @@ import type { SuspectView } from '../api'
 import { isMuted, setMuted } from '../audio/sound'
 import type { Strings } from '../i18n'
 import styles from './Hud.module.css'
-import { SuspectSvg } from './SuspectSprite'
+import { SuspectFace } from './SuspectSprite'
 
 export function SuspectSwitcher({
   suspects,
@@ -34,7 +34,7 @@ export function SuspectSwitcher({
           title={s.name}
         >
           <span className={styles.face}>
-            <SuspectSvg id={s.id} emotion={s.emotion} />
+            <SuspectFace id={s.id} emotion={s.emotion} />
           </span>
           <span className={styles.portraitName}>{s.name}</span>
           <span className={styles.nervesTrack} aria-label={`${t.nerves} ${s.nerves}`}>

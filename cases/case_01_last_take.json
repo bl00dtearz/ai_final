@@ -501,7 +501,7 @@
             },
             "wall": {
               "label": "Стена с пластинками",
-              "text": "Двенадцать золотых пластинок. Один пустой крючок, где висела награда за «Midnight Static»."
+              "text": "Золотые пластинки Вейла в рамах. Рядом пустой крючок: здесь висела награда за «Midnight Static»."
             }
           }
         },
@@ -558,15 +558,15 @@
         {
           "id": "board",
           "label": "Case board",
-          "x": 22,
-          "y": 38,
+          "x": 63,
+          "y": 33,
           "text": "Photos pinned with red string: the studio, the gold record, four faces. Victor Vale in the middle, circled twice."
         },
         {
           "id": "mirror",
           "label": "One-way mirror",
-          "x": 74,
-          "y": 34,
+          "x": 27,
+          "y": 30,
           "text": "Your own tired face. Somebody behind the glass is waiting for a name before the lawyers arrive."
         }
       ]
@@ -580,15 +580,15 @@
         {
           "id": "outline",
           "label": "Chalk outline",
-          "x": 30,
-          "y": 72,
+          "x": 74,
+          "y": 90,
           "text": "Vale fell between the mixing desk and the window. One heavy blow to the head. No sign of a long fight."
         },
         {
           "id": "gold_record",
           "label": "Gold record",
-          "x": 55,
-          "y": 30,
+          "x": 89,
+          "y": 90,
           "text": "The weapon. The plaque reads: \"Midnight Static, Victor Vale, 1984\". The frame is cracked and stained."
         },
         {
@@ -602,7 +602,7 @@
           "id": "tape_machine",
           "label": "Tape machine",
           "x": 80,
-          "y": 50,
+          "y": 40,
           "requires_clue": "C1",
           "reveals_evidence": [
             "E2"
@@ -621,15 +621,15 @@
         {
           "id": "papers",
           "label": "Papers on the desk",
-          "x": 36,
-          "y": 52,
+          "x": 35,
+          "y": 64,
           "text": "A draft contract: the rights to \"Midnight Static\" sold to an out-of-town label. Signing on Monday."
         },
         {
           "id": "drawer",
           "label": "Locked drawer",
-          "x": 58,
-          "y": 66,
+          "x": 48,
+          "y": 84,
           "requires_clue": "C2",
           "reveals_evidence": [
             "E3",
@@ -641,9 +641,9 @@
         {
           "id": "wall",
           "label": "Wall of records",
-          "x": 78,
-          "y": 28,
-          "text": "Twelve gold records. One empty hook, where the \"Midnight Static\" award used to hang."
+          "x": 16,
+          "y": 27,
+          "text": "Vale's framed gold records. Next to them, an empty hook where the \"Midnight Static\" award used to hang."
         }
       ]
     },
@@ -656,22 +656,22 @@
         {
           "id": "chair",
           "label": "Work table",
-          "x": 40,
-          "y": 62,
+          "x": 80,
+          "y": 82,
           "text": "A chair pulled up, a full ashtray, reels from 1981 to 1983 left open. Someone sat here a long time tonight."
         },
         {
           "id": "log",
           "label": "Archive log",
-          "x": 66,
-          "y": 44,
+          "x": 55,
+          "y": 83,
           "text": "The last entry is signed \"S.C.\". No time written."
         },
         {
           "id": "wall",
           "label": "Thin wall",
-          "x": 18,
-          "y": 36,
+          "x": 16,
+          "y": 24,
           "text": "Through this wall you can hear every word said in the control room."
         }
       ]

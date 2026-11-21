@@ -7,8 +7,8 @@
   z-index: 18;
   display: flex;
   flex-direction: column;
-  background: rgba(11, 13, 23, 0.94);
-  border: 1px solid rgba(45, 226, 230, 0.35);
+  background: rgba(14, 12, 11, 0.94);
+  border: 1px solid rgba(232, 217, 184, 0.35);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
   font-family: var(--font-body);
 }
@@ -22,8 +22,8 @@
   font-size: 18px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--cyan);
-  border-bottom: 1px solid rgba(45, 226, 230, 0.2);
+  color: var(--accent);
+  border-bottom: 1px solid rgba(232, 217, 184, 0.2);
 }
 
 .head button {
@@ -51,13 +51,13 @@
 }
 
 .filters button[data-current='true'] {
-  border-color: rgba(45, 226, 230, 0.5);
+  border-color: rgba(232, 217, 184, 0.5);
 }
 
 .filters button[data-on='true'] {
   color: var(--night);
-  background: var(--cyan);
-  border-color: var(--cyan);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .list {
@@ -77,11 +77,11 @@
 
 .turn {
   padding: 10px 0;
-  border-bottom: 1px dashed rgba(154, 157, 184, 0.18);
+  border-bottom: 1px dashed rgba(168, 156, 136, 0.18);
 }
 
 .turn[data-caught='true'] {
-  border-left: 3px solid var(--magenta);
+  border-left: 3px solid var(--danger);
   padding-left: 10px;
 }
 
@@ -90,13 +90,13 @@
   font-size: 14px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--magenta);
+  color: var(--danger);
 }
 
 .player {
   margin: 4px 0;
   font-size: 13px;
-  color: var(--cyan);
+  color: var(--accent);
 }
 
 .reply {
@@ -111,5 +111,5 @@
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.4;
-  color: var(--magenta);
+  color: var(--danger);
 }

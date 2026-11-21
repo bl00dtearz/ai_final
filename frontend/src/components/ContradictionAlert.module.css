@@ -7,14 +7,14 @@
   align-items: center;
   justify-content: center;
   gap: 34px;
-  background: rgba(5, 6, 12, 0.78);
+  background: rgba(8, 6, 5, 0.78);
   cursor: pointer;
 }
 
 .flash {
   position: absolute;
   inset: 0;
-  background: var(--magenta);
+  background: var(--danger);
   pointer-events: none;
 }
 
@@ -27,8 +27,8 @@
   font-weight: 700;
   letter-spacing: 10px;
   color: var(--night);
-  background: var(--magenta);
-  box-shadow: 0 0 40px rgba(255, 46, 136, 0.7), 0 0 120px rgba(255, 46, 136, 0.35);
+  background: var(--danger);
+  box-shadow: 0 0 40px rgba(194, 59, 59, 0.7), 0 0 120px rgba(194, 59, 59, 0.35);
 }
 
 .lines {
@@ -46,18 +46,18 @@
   font-family: var(--font-body);
   font-size: 19px;
   line-height: 1.5;
-  background: rgba(11, 13, 23, 0.92);
+  background: rgba(14, 12, 11, 0.92);
 }
 
 .earlier {
-  border-left: 4px solid var(--cyan);
+  border-left: 4px solid var(--accent);
   color: var(--ink);
 }
 
 .now {
-  border-left: 4px solid var(--magenta);
+  border-left: 4px solid var(--danger);
   color: var(--ink);
-  box-shadow: 0 0 24px rgba(255, 46, 136, 0.25);
+  box-shadow: 0 0 24px rgba(194, 59, 59, 0.25);
 }
 
 .label {
@@ -73,8 +73,8 @@
 .vs {
   font-family: var(--font-display);
   font-size: 56px;
-  color: var(--magenta);
-  text-shadow: var(--glow-magenta);
+  color: var(--danger);
+  text-shadow: var(--glow-danger);
 }
 
 .hint {

@@ -8,7 +8,7 @@
 .darken {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 40%, rgba(11, 13, 23, 0.55), rgba(5, 6, 12, 0.95));
+  background: radial-gradient(ellipse at 50% 40%, rgba(14, 12, 11, 0.55), rgba(8, 6, 5, 0.95));
 }
 
 .corner {
@@ -36,8 +36,8 @@
   font-size: 54px;
   letter-spacing: 6px;
   text-transform: uppercase;
-  color: var(--magenta);
-  text-shadow: var(--glow-magenta);
+  color: var(--danger);
+  text-shadow: var(--glow-danger);
 }
 
 .section {
@@ -67,7 +67,7 @@
   align-items: center;
   width: 170px;
   padding: 8px 8px 10px;
-  background: rgba(11, 13, 23, 0.8);
+  background: rgba(14, 12, 11, 0.8);
   border: 1px solid var(--ink-faint);
   transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
 }
@@ -102,17 +102,17 @@
   line-height: 1.45;
   text-align: left;
   color: var(--ink);
-  background: rgba(11, 13, 23, 0.8);
+  background: rgba(14, 12, 11, 0.8);
   border: 1px solid var(--ink-faint);
   transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
 }
 
 .evidenceCard {
-  border-color: rgba(255, 176, 0, 0.35);
+  border-color: rgba(217, 160, 63, 0.35);
 }
 
 .evId {
-  color: var(--amber);
+  color: var(--evidence);
   font-weight: 600;
 }
 
@@ -125,23 +125,23 @@
 
 .suspectCard[data-on='true'],
 .motiveCard[data-on='true'] {
-  border-color: var(--magenta);
-  box-shadow: var(--glow-magenta);
+  border-color: var(--danger);
+  box-shadow: var(--glow-danger);
 }
 
 .suspectCard[data-on='true'] .cardName {
-  color: var(--magenta);
+  color: var(--danger);
 }
 
 .evidenceCard[data-on='true'] {
-  border-color: var(--amber);
-  box-shadow: var(--glow-amber);
+  border-color: var(--evidence);
+  box-shadow: var(--glow-evidence);
 }
 
 .error {
   margin: 0;
   font-family: var(--font-mono);
-  color: var(--magenta);
+  color: var(--danger);
 }
 
 .actions {
@@ -167,10 +167,10 @@
   letter-spacing: 4px;
   text-transform: uppercase;
   color: var(--night);
-  background: var(--magenta);
+  background: var(--danger);
   border: none;
   clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-  box-shadow: var(--glow-magenta);
+  box-shadow: var(--glow-danger);
 }
 
 .confirm:disabled {
@@ -187,15 +187,15 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: #05060c;
+  background: #080605;
 }
 
 .rec {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--magenta);
-  box-shadow: var(--glow-magenta);
+  background: var(--danger);
+  box-shadow: var(--glow-danger);
   animation: heartbeat 0.9s infinite;
 }
 
@@ -203,7 +203,7 @@
   font-family: var(--font-mono);
   font-size: 18px;
   letter-spacing: 6px;
-  color: var(--magenta);
+  color: var(--danger);
 }
 
 @keyframes heartbeat {
@@ -242,13 +242,13 @@
 }
 
 .banner[data-correct='true'] {
-  background: var(--cyan);
-  box-shadow: var(--glow-cyan);
+  background: var(--accent);
+  box-shadow: var(--glow-accent);
 }
 
 .banner[data-correct='false'] {
-  background: var(--magenta);
-  box-shadow: var(--glow-magenta);
+  background: var(--danger);
+  box-shadow: var(--glow-danger);
 }
 
 .scoreRow {
@@ -278,11 +278,11 @@
 }
 
 .check[data-ok='true'] {
-  color: var(--cyan);
+  color: var(--accent);
 }
 
 .check[data-ok='false'] {
-  color: var(--magenta);
+  color: var(--danger);
 }
 
 .revealGrid {
@@ -299,7 +299,7 @@
 .culpritArt {
   height: 280px;
   background: repeating-linear-gradient(0deg, var(--night-3) 0 26px, var(--night-2) 26px 28px);
-  border: 1px solid var(--magenta);
+  border: 1px solid var(--danger);
 }
 
 .culpritName {
@@ -308,14 +308,14 @@
   font-size: 26px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--magenta);
-  text-shadow: var(--glow-magenta);
+  color: var(--danger);
+  text-shadow: var(--glow-danger);
 }
 
 .tape {
   padding: 18px 22px;
-  background: rgba(11, 13, 23, 0.85);
-  border: 1px solid rgba(45, 226, 230, 0.3);
+  background: rgba(14, 12, 11, 0.85);
+  border: 1px solid rgba(232, 217, 184, 0.3);
 }
 
 .deck {
@@ -329,9 +329,9 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  border: 3px solid var(--cyan);
+  border: 3px solid var(--accent);
   background:
-    conic-gradient(from 0deg, transparent 0 20%, rgba(45, 226, 230, 0.6) 20% 26%, transparent 26% 53%, rgba(45, 226, 230, 0.6) 53% 59%, transparent 59% 86%, rgba(45, 226, 230, 0.6) 86% 92%, transparent 92%);
+    conic-gradient(from 0deg, transparent 0 20%, rgba(232, 217, 184, 0.6) 20% 26%, transparent 26% 53%, rgba(232, 217, 184, 0.6) 53% 59%, transparent 59% 86%, rgba(232, 217, 184, 0.6) 86% 92%, transparent 92%);
   animation: spin 2.4s linear infinite;
 }
 
@@ -354,8 +354,8 @@
 .clock {
   font-family: var(--font-mono);
   font-size: 38px;
-  color: var(--amber);
-  text-shadow: var(--glow-amber);
+  color: var(--evidence);
+  text-shadow: var(--glow-evidence);
   min-width: 5ch;
   text-align: center;
 }
@@ -372,7 +372,7 @@
   font-size: 24px;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: var(--cyan);
+  color: var(--accent);
 }
 
 .timeline {
@@ -388,16 +388,16 @@
   display: flex;
   gap: 14px;
   padding: 4px 0;
-  border-bottom: 1px dashed rgba(154, 157, 184, 0.15);
+  border-bottom: 1px dashed rgba(168, 156, 136, 0.15);
 }
 
 .timeline time {
   flex: none;
-  color: var(--amber);
+  color: var(--evidence);
 }
 
 .timeline li[data-culprit='true'] {
-  color: var(--magenta);
+  color: var(--danger);
 }
 
 .summary {

@@ -1,6 +1,5 @@
-// Placeholder character art (CLAUDE.md): a stylised neon-noir bust per suspect,
-// with 4 expressions. If real art exists at /assets/characters/<id>/<emotion>.png
-// it is used instead.
+// Character art. Painted portraits live in /assets/characters/<id>/<emotion>.webp
+// (4 emotions). If a file is missing, a stylised SVG bust with 4 expressions is drawn instead.
 import { motion, useReducedMotion } from 'framer-motion'
 import { useState } from 'react'
 import type { Emotion } from '../api'
@@ -241,14 +240,14 @@ export function SuspectSprite({ id, emotion }: { id: string; emotion: Emotion })
         }
       >
         {status === 'ok' ? (
-          <img src={`/assets/characters/${artKey}.png`} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+          <img src={`/assets/characters/${artKey}.webp`} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
         ) : (
           <SuspectSvg id={id} emotion={emotion} />
         )}
         {status === undefined && (
           // invisible probe: switches to real art only if the file loads as an image
           <img
-            src={`/assets/characters/${artKey}.png`}
+            src={`/assets/characters/${artKey}.webp`}
             alt=""
             style={{ display: 'none' }}
             onLoad={() => {
@@ -260,5 +259,20 @@ export function SuspectSprite({ id, emotion }: { id: string; emotion: Emotion })
         )}
       </motion.div>
     </motion.div>
+  )
+}
+
+/** Small portrait for the suspect switcher: painted art if present, else the SVG bust. */
+export function SuspectFace({ id, emotion }: { id: string; emotion: Emotion }) {
+  const [missing, setMissing] = useState(false)
+  if (missing) return <SuspectSvg id={id} emotion={emotion} />
+  return (
+    <img
+      src={`/assets/characters/${id}/${emotion}.webp`}
+      alt=""
+      draggable={false}
+      onError={() => setMissing(true)}
+      style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 12%' }}
+    />
   )
 }

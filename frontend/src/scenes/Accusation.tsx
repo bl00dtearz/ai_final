@@ -7,7 +7,7 @@ import { music } from '../audio/music'
 import { cue } from '../audio/sound'
 import { MuteToggle } from '../components/Hud'
 import { SceneBackground } from '../components/SceneBackground'
-import { SuspectSvg } from '../components/SuspectSprite'
+import { SuspectFace } from '../components/SuspectSprite'
 import { STRINGS } from '../i18n'
 import styles from './Accusation.module.css'
 
@@ -89,7 +89,7 @@ export function Accusation({
                     onClick={() => setCulprit(s.id)}
                   >
                     <span className={styles.mugshot}>
-                      <SuspectSvg id={s.id} emotion={culprit === s.id ? 'angry' : 'calm'} />
+                      <SuspectFace id={s.id} emotion={culprit === s.id ? 'angry' : 'calm'} />
                     </span>
                     <span className={styles.cardName}>{s.name}</span>
                   </button>
@@ -208,7 +208,7 @@ function Verdict({ result, game, onRestart }: { result: AccusationResult; game: 
       <div className={styles.revealGrid}>
         <div className={styles.culprit}>
           <div className={styles.culpritArt}>
-            <SuspectSvg id={rv.culprit.id} emotion="broken" />
+            <SuspectFace id={rv.culprit.id} emotion="broken" />
           </div>
           <div className={styles.culpritName}>{rv.culprit.name}</div>
         </div>

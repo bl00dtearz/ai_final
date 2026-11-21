@@ -35,7 +35,7 @@
 }
 
 .sprite[data-emotion='broken'] {
-  filter: drop-shadow(0 0 24px rgba(255, 46, 136, 0.45)) drop-shadow(0 0 30px rgba(0, 0, 0, 0.8));
+  filter: drop-shadow(0 0 24px rgba(194, 59, 59, 0.45)) drop-shadow(0 0 30px rgba(0, 0, 0, 0.8));
 }
 
 .sideButtons {
@@ -68,27 +68,27 @@
 
 .evidenceBtn {
   color: var(--night);
-  background: var(--amber);
-  box-shadow: var(--glow-amber);
+  background: var(--evidence);
+  box-shadow: var(--glow-evidence);
 }
 
 .accuseBtn {
-  color: var(--magenta);
-  background: rgba(11, 13, 23, 0.85);
-  outline: 2px solid var(--magenta);
+  color: var(--danger);
+  background: rgba(14, 12, 11, 0.85);
+  outline: 2px solid var(--danger);
   outline-offset: -2px;
 }
 
 .accuseBtn[data-urgent='true'] {
   color: var(--night);
-  background: var(--magenta);
+  background: var(--danger);
   animation: pulse 1.2s infinite;
 }
 
 @keyframes pulse {
   50% {
     filter: brightness(1.35);
-    box-shadow: var(--glow-magenta);
+    box-shadow: var(--glow-danger);
   }
 }
 
@@ -123,8 +123,8 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--magenta);
-  box-shadow: var(--glow-magenta);
+  background: var(--danger);
+  box-shadow: var(--glow-danger);
 }
 
 .toast {
@@ -138,8 +138,8 @@
   font-size: 24px;
   letter-spacing: 2px;
   color: var(--night);
-  background: var(--amber);
-  box-shadow: var(--glow-amber);
+  background: var(--evidence);
+  box-shadow: var(--glow-evidence);
   white-space: nowrap;
 }
 
@@ -165,21 +165,21 @@
 
 .placesBtn,
 .logBtn {
-  color: var(--cyan);
-  background: rgba(11, 13, 23, 0.85);
-  outline: 2px solid rgba(45, 226, 230, 0.6);
+  color: var(--accent);
+  background: rgba(14, 12, 11, 0.85);
+  outline: 2px solid rgba(232, 217, 184, 0.6);
   outline-offset: -2px;
 }
 
 .logBtn[data-on='true'] {
   color: var(--night);
-  background: var(--cyan);
+  background: var(--accent);
 }
 
 .toast[data-kind='lead'] {
   color: var(--night);
-  background: var(--cyan);
-  box-shadow: var(--glow-cyan);
+  background: var(--accent);
+  box-shadow: var(--glow-accent);
   cursor: pointer;
   white-space: normal;
   max-width: 70%;
@@ -191,13 +191,13 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(to bottom, rgba(255, 46, 136, 0.12) 0 2px, transparent 2px 5px);
+  background: repeating-linear-gradient(to bottom, rgba(194, 59, 59, 0.12) 0 2px, transparent 2px 5px);
   mix-blend-mode: screen;
   animation: glitch 0.9s steps(2) infinite;
 }
 
 .sprite[data-breaking='true'] .glitch {
-  background: repeating-linear-gradient(to bottom, rgba(255, 46, 136, 0.35) 0 3px, rgba(45, 226, 230, 0.2) 3px 5px, transparent 5px 9px);
+  background: repeating-linear-gradient(to bottom, rgba(194, 59, 59, 0.35) 0 3px, rgba(232, 217, 184, 0.2) 3px 5px, transparent 5px 9px);
   animation-duration: 0.18s;
 }
 
@@ -217,8 +217,8 @@
   font-size: 40px;
   letter-spacing: 8px;
   color: var(--night);
-  background: var(--magenta);
-  box-shadow: var(--glow-magenta);
+  background: var(--danger);
+  box-shadow: var(--glow-danger);
   transform: skewX(-12deg);
 }
 

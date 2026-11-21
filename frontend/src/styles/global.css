@@ -1,22 +1,27 @@
-/* Palette and fonts from CLAUDE.md "Visual direction". Only these colours plus neutrals. */
+/* Noir palette (DECISIONS 2026-11-21, restyle): warm black, paper cream for the player and UI,
+   brass for evidence, dried-blood red for danger. Only these colours plus neutrals. */
 :root {
-  --night: #0b0d17;
-  --night-2: #12152a;
-  --night-3: #1b1f3b;
-  --magenta: #ff2e88;
-  --cyan: #2de2e6;
-  --amber: #ffb000;
-  --ink: #e8e9f3;
-  --ink-dim: #9a9db8;
-  --ink-faint: #555a7a;
+  --night: #0e0c0b;
+  --night-2: #17130f;
+  --night-3: #241d17;
+  --danger: #c23b3b;
+  --accent: #e8d9b8;
+  --evidence: #d9a03f;
+  --ink: #ece4d6;
+  --ink-dim: #a89c88;
+  --ink-faint: #5e5448;
+  --paper: #e9dcc0;
+  --paper-ink: #2a2118;
 
   --font-display: 'Oswald', 'Arial Narrow', sans-serif;
   --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
-  --font-body: 'Inter', system-ui, sans-serif;
+  --font-body: 'PT Serif', Georgia, serif;
+  --font-ui: 'Inter', system-ui, sans-serif;
 
-  --glow-cyan: 0 0 6px rgba(45, 226, 230, 0.7), 0 0 18px rgba(45, 226, 230, 0.35);
-  --glow-magenta: 0 0 6px rgba(255, 46, 136, 0.8), 0 0 22px rgba(255, 46, 136, 0.4);
-  --glow-amber: 0 0 6px rgba(255, 176, 0, 0.7), 0 0 18px rgba(255, 176, 0, 0.3);
+  /* no neon: text sits on soft shadows, only danger and evidence get a faint warm light */
+  --glow-accent: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 14px rgba(0, 0, 0, 0.6);
+  --glow-danger: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 16px rgba(194, 59, 59, 0.45);
+  --glow-evidence: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 14px rgba(217, 160, 63, 0.3);
 }
 
 * {
@@ -49,7 +54,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 

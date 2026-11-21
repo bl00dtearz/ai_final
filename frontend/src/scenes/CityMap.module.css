@@ -1,32 +1,38 @@
+/* The detective's cork board: a paper map of Port Lumen, push-pins, index cards, red string. */
 .root {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--night);
   display: grid;
   place-items: center;
+  background:
+    radial-gradient(ellipse at 18% 8%, rgba(255, 200, 120, 0.22), transparent 55%),
+    radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.75) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.22 0 0 0 0 0.1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"),
+    #6b4a2b;
 }
 
 /* keeps the map 16:9 so pins (in %) stay on their places */
 .frame {
   position: relative;
-  width: min(100vw, calc(100vh * 16 / 9));
+  width: min(96vw, calc(96vh * 16 / 9));
   aspect-ratio: 16 / 9;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
 }
 
-.art {
+.art,
+.strings {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.rain {
-  position: absolute;
-  inset: 0;
+.strings {
+  z-index: 3;
   pointer-events: none;
-  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.45));
 }
 
 .top {
@@ -47,8 +53,8 @@
   font-size: 30px;
   letter-spacing: 5px;
   text-transform: uppercase;
-  color: var(--cyan);
-  text-shadow: var(--glow-cyan);
+  color: var(--paper);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
 }
 
 .back {
@@ -56,8 +62,8 @@
   font-family: var(--font-display);
   font-size: 16px;
   letter-spacing: 2px;
-  color: var(--ink-dim);
-  background: rgba(11, 13, 23, 0.8);
+  color: var(--paper);
+  background: rgba(14, 12, 11, 0.85);
   border: 1px solid var(--ink-faint);
 }
 
@@ -65,144 +71,192 @@
   position: absolute;
   top: 70px;
   left: 24px;
+  z-index: 10;
+  padding: 6px 12px;
   font-family: var(--font-mono);
-  color: var(--magenta);
+  color: var(--paper);
+  background: #7d1f1f;
 }
 
 /* ---------- pins ---------- */
 .pin {
   position: absolute;
   z-index: 4;
-  transform: translate(-50%, -50%);
+  /* centring (x -50%, y -14px) is set by framer-motion together with its scale */
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   padding: 0;
   background: none;
   border: none;
 }
 
+/* a push-pin seen from above */
 .marker {
+  position: relative;
+  z-index: 2;
   width: 22px;
   height: 22px;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  background: var(--cyan);
-  box-shadow: var(--glow-cyan);
-}
-
-.pin[data-status='open'] .marker {
-  animation: beacon 1.6s infinite;
-}
-
-.pin[data-status='solved'] .marker {
-  background: var(--night);
-  border: 3px solid var(--cyan);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #b3201f 45%, #5e0d0d 100%);
+  box-shadow: 2px 5px 4px rgba(0, 0, 0, 0.55);
 }
 
 .pin[data-status='coming_soon'] .marker {
-  background: var(--amber);
-  box-shadow: var(--glow-amber);
+  background: radial-gradient(circle at 35% 30%, #ffe3a0, #c98b26 45%, #5c3a0b 100%);
+}
+
+.pin[data-status='solved'] .marker {
+  background: radial-gradient(circle at 35% 30%, #d9d9d9, #6c6c6c 45%, #222 100%);
 }
 
 .pin[data-status='locked'] .marker {
-  background: var(--night-3);
-  border: 2px dashed var(--ink-faint);
-  box-shadow: none;
+  background: radial-gradient(circle at 35% 30%, #9a9a9a, #3c3c3c 50%, #151515 100%);
+  opacity: 0.8;
 }
 
-.pin[data-selected='true'] .marker {
-  outline: 2px solid var(--magenta);
-  outline-offset: 4px;
+.pin[data-status='open'] .marker::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(179, 32, 31, 0.8);
+  animation: ripple 1.8s infinite;
 }
 
-@keyframes beacon {
-  50% {
-    box-shadow: 0 0 0 10px rgba(45, 226, 230, 0), var(--glow-cyan);
-    filter: brightness(1.4);
+@keyframes ripple {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
   }
 }
 
+.polaroid {
+  margin-top: -12px;
+  width: 96px;
+  padding: 5px 5px 16px;
+  background: #f1e8d4;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+  transform: rotate(-4deg);
+}
+
+.polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 75% 85%;
+  filter: sepia(0.2) contrast(1.05);
+}
+
+/* index card with the incident name */
 .pinLabel {
   position: relative;
-  padding: 2px 10px;
-  font-family: var(--font-display);
-  font-size: 15px;
-  letter-spacing: 1.5px;
+  margin-top: -4px;
+  padding: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--ink);
-  background: rgba(11, 13, 23, 0.85);
+  color: var(--paper-ink);
+  background: repeating-linear-gradient(to bottom, #f4ecd9 0 15px, rgba(80, 120, 170, 0.25) 15px 16px), #f4ecd9;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45);
+  transform: rotate(2deg);
+  transition: transform 0.15s;
+}
+
+.pin:nth-child(odd) .pinLabel {
+  transform: rotate(-2deg);
+}
+
+.pin:hover .pinLabel,
+.pin[data-selected='true'] .pinLabel {
+  transform: rotate(0deg) scale(1.08);
+}
+
+.pin[data-selected='true'] .pinLabel {
+  outline: 2px solid #b3201f;
+  outline-offset: 2px;
 }
 
 .pin[data-status='locked'] .pinLabel {
-  color: var(--ink-faint);
+  color: #6b6255;
+  background: #cfc5b0;
 }
 
 .newBadge {
   position: absolute;
   top: -16px;
-  right: -14px;
+  left: calc(100% - 10px);
   padding: 1px 6px;
-  font-family: var(--font-mono);
-  font-size: 10px;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 11px;
   letter-spacing: 1px;
-  color: var(--night);
-  background: var(--magenta);
-  box-shadow: var(--glow-magenta);
+  color: var(--paper);
+  background: #a32424;
+  transform: rotate(8deg);
   animation: pop 1.2s infinite;
 }
 
 @keyframes pop {
   50% {
-    transform: scale(1.12);
+    transform: rotate(8deg) scale(1.12);
   }
 }
 
-/* ---------- side card ---------- */
+/* ---------- side card: a typed index card ---------- */
 .card {
   position: absolute;
-  right: 24px;
-  bottom: 24px;
+  right: 28px;
+  bottom: 28px;
   z-index: 12;
   width: min(400px, 36vw);
-  padding: 36px 26px 24px;
+  padding: 38px 26px 24px;
   font-family: var(--font-mono);
+  color: var(--paper-ink);
   background:
-    repeating-linear-gradient(0deg, rgba(255, 176, 0, 0.03) 0 2px, transparent 2px 6px),
-    linear-gradient(160deg, #2a2216, #1a160f);
-  border: 1px solid rgba(255, 176, 0, 0.45);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    linear-gradient(to bottom, transparent 30px, rgba(163, 36, 36, 0.45) 30px 31px, transparent 31px),
+    repeating-linear-gradient(to bottom, transparent 0 22px, rgba(80, 120, 170, 0.2) 22px 23px),
+    #f4ecd9;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  transform: rotate(-0.6deg);
 }
 
 .card[data-status='locked'] {
-  background: linear-gradient(160deg, #161827, #0d0f1a);
-  border-color: var(--ink-faint);
+  background: #d8cfbd;
 }
 
 .stamp {
   position: absolute;
-  top: 12px;
+  top: 8px;
   right: 16px;
   padding: 3px 10px;
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--amber);
-  border: 2px solid var(--amber);
-  transform: rotate(4deg);
+  color: #8e2323;
+  border: 2px solid #8e2323;
+  transform: rotate(5deg);
+  opacity: 0.85;
 }
 
-.card[data-status='solved'] .stamp,
-.card[data-status='open'] .stamp {
-  color: var(--cyan);
-  border-color: var(--cyan);
+.card[data-status='coming_soon'] .stamp {
+  color: #8a5a12;
+  border-color: #8a5a12;
 }
 
 .card[data-status='locked'] .stamp {
-  color: var(--ink-faint);
-  border-color: var(--ink-faint);
+  color: #6b6255;
+  border-color: #6b6255;
 }
 
 .district {
@@ -210,35 +264,34 @@
   font-size: 12px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--ink-dim);
+  color: #6b5c48;
 }
 
 .card h2 {
   margin: 0 0 12px;
   font-family: var(--font-display);
-  font-size: 36px;
-  letter-spacing: 3px;
+  font-size: 34px;
+  letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--amber);
-  text-shadow: var(--glow-amber);
+  color: var(--paper-ink);
 }
 
 .card[data-status='locked'] h2 {
-  color: var(--ink-faint);
-  text-shadow: none;
+  color: #6b6255;
 }
 
 .teaser {
   margin: 0 0 16px;
-  font-size: 14px;
-  line-height: 1.6;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 .hint {
   margin: 0 0 12px;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--ink-dim);
+  color: #6b5c48;
 }
 
 .cta {
@@ -247,9 +300,21 @@
   font-size: 20px;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: var(--night);
-  background: var(--magenta);
-  border: none;
-  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  box-shadow: var(--glow-magenta);
+  color: var(--paper);
+  background: #7d1f1f;
+  border: 1px solid #a83232;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  transition: filter 0.15s, transform 0.15s;
+}
+
+.cta:hover {
+  filter: brightness(1.15);
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin[data-status='open'] .marker::after,
+  .newBadge {
+    animation: none;
+  }
 }
