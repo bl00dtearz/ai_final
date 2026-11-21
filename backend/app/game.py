@@ -186,6 +186,12 @@ def _unlock_and_shake(state: GameState, case: Case, suspect_id: str) -> list[str
     return newly
 
 
+def apply_caught(state: GameState, suspect_id: str) -> None:
+    """The judge found a self-contradiction the player caught: like a caught lie."""
+    s = state.suspects[suspect_id]
+    s.nerves = _clamp(s.nerves + NERVES_CAUGHT_LIE)
+
+
 def apply_pressure(state: GameState, suspect_id: str, emotion_hint: str) -> int:
     """After the reply: the suspect's own emotion_hint is the pressure signal.
     Returns the bump applied."""

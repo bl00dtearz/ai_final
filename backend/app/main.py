@@ -8,7 +8,7 @@ import logging
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import game, llm, storage, suspect
+from . import game, judge, llm, storage, suspect
 from .case_loader import load_case
 from .game import RuleError
 from .models import AccuseRequest, AskRequest, NewGameRequest, PresentRequest
@@ -96,13 +96,22 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
     evidence_lookup = {e.id: game.text_evidence(case, e.id, draft.lang) for e in case.evidence}
     name = game.text_suspect(case, suspect_id, draft.lang)["name"]
 
+    sus = case.suspect(suspect_id)
+    just_unlocked = [sec.content for sec in sus.secrets if sec.id in unlocked]
+
+    def draft_reply(retry: bool = False):
+        return suspect.respond(sl, history, player_message, suspect_id=suspect_id,
+                               game_id=game_id, evidence_lookup=evidence_lookup,
+                               just_unlocked=just_unlocked, lang=draft.lang,
+                               let_slip=[c.hint for c in forced], said_before=said_before,
+                               retry=retry)
+
     try:
-        sus = case.suspect(suspect_id)
-        just_unlocked = [sec.content for sec in sus.secrets if sec.id in unlocked]
-        r = suspect.respond(sl, history, player_message, suspect_id=suspect_id,
-                            game_id=game_id, evidence_lookup=evidence_lookup,
-                            just_unlocked=just_unlocked, lang=draft.lang,
-                            let_slip=[c.hint for c in forced], said_before=said_before)
+        r = draft_reply()
+        cost = r.cost_usd
+        r, cost_j, extra = _judge_loop(case, draft, suspect_id, sl, all_turns, game_id,
+                                       r, bool(just_unlocked), draft_reply)
+        cost += cost_j
     except (llm.LLMRateLimited, llm.LLMError) as e:
         rate_limited = isinstance(e, llm.LLMRateLimited)
         st = state.suspects[suspect_id]
@@ -122,22 +131,69 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
     mentioned = r.mentioned + game.keyword_mentions(case, offered, r.reply)
     game.apply_mentions(draft, case, offered, mentioned)
     game.apply_pressure(draft, suspect_id, r.emotion_hint)
+    contradiction = _localise_contradiction(case, draft.lang, extra.get("contradiction"))
+    if contradiction:
+        game.apply_caught(draft, suspect_id)
     new_evidence = [e for e in draft.evidence_found if e not in state.evidence_found]
-    draft.cost_usd += r.cost_usd
+    draft.cost_usd += cost
     storage.save_game(draft)
-    storage.add_turn(game_id, suspect_id, kind, player_text, r.reply, r.claims)
+    extra["contradiction"] = contradiction
+    storage.add_turn(game_id, suspect_id, kind, player_text, r.reply, r.claims, extra)
     st = draft.suspects[suspect_id]
     return {
         "reply": r.reply,
         "emotion": game.emotion_for(st.nerves),   # server nerves decide the sprite
         "nerves": st.nerves,
         "questions_left": draft.questions_left,
-        "contradiction": None,                    # week 3: judge + contradiction alerts
+        "contradiction": contradiction,           # caught by the judge -> UI effect
         "unlocked": unlocked,
         "new_evidence": [game.text_evidence(case, e, draft.lang) for e in new_evidence],
         "error": None,
         "game": game.public_view(case, draft),
     }
+
+
+def _judge_loop(case, draft, suspect_id, sl, own_turns, game_id, r, admitting, regenerate):
+    """CLAUDE.md AI design #2: judge the draft; a leak or legend contradiction ->
+    regenerate (max 2 retries) -> safe deflection. Returns (reply, judge cost, extra)."""
+    extra = {"judge": {"ran": False}}
+    if not judge.needs_judge(r.claims, admitting):
+        return r, 0.0, extra
+    all_turns = storage.get_turns(game_id)
+    heard = [{"speaker": case.suspect(t["suspect_id"]).name, "statement": c}
+             for t in all_turns if t["suspect_id"] != suspect_id for c in t["claims"]]
+    earlier_own = [c for t in own_turns for c in t["claims"]]
+    ctx = judge.build_context(case, draft.suspects[suspect_id].unlocked, suspect_id,
+                              sl["knowledge"], earlier_own, heard, admitting)
+    cost, retries, rejected = 0.0, 0, []
+    v = judge.check(ctx, r.reply, r.claims, game_id)
+    cost += v.cost_usd
+    while v.reject and retries < judge.MAX_RETRIES:
+        rejected.append({"leak": v.leak, "legend": v.contradiction_with_legend, "reason": v.reason})
+        retries += 1
+        r = regenerate(retry=True)
+        cost += r.cost_usd
+        v = judge.check(ctx, r.reply, r.claims, game_id)
+        cost += v.cost_usd
+    deflected = v.reject
+    if deflected:
+        rejected.append({"leak": v.leak, "legend": v.contradiction_with_legend, "reason": v.reason})
+        r = suspect.SuspectReply(reply=judge.deflection(draft.lang), emotion_hint="nervous")
+    extra = {"judge": {"ran": True, "ok": v.ok, "retries": retries, "deflected": deflected,
+                       "rejected": rejected},
+             "contradiction": None if deflected else v.self_contradiction}
+    return r, cost, extra
+
+
+def _localise_contradiction(case, lang, c):
+    """Judge speaks English names; show the speaker in the game's language."""
+    if not c:
+        return None
+    speaker = c.get("speaker", "")
+    for s in case.suspects:
+        if speaker and (speaker == s.name or speaker.split()[0] == s.name.split()[0]):
+            speaker = game.text_suspect(case, s.id, lang)["name"]
+    return {"earlier": c["earlier"], "now": c["now"], "speaker": speaker}
 
 
 @app.post("/games/{game_id}/ask")

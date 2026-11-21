@@ -184,6 +184,14 @@ def fallback_text(text: str) -> str:
     return _FENCE.sub("", text.strip()).strip() or "..."
 
 
+# Sent when the judge rejected the previous draft. Deliberately generic: the judge's
+# reason may contain the truth, and suspects must never see it (CLAUDE.md hard rule).
+RETRY_NOTE = ("\n\n[Stage note, not spoken by the detective: your previous answer broke your "
+              "character's rules (it revealed something you are hiding, or stated facts you do not know). "
+              "Answer the same question again, staying strictly within your cover story, what you know "
+              "and what you have already admitted.]")
+
+
 def admission_note(just_unlocked: list[str], let_slip: list[str] | None = None) -> str:
     """Stage note added to the player's message on the turn a secret unlocks (or a clue is
     forced by the safety net), so even a small model says it now."""
@@ -201,12 +209,15 @@ def admission_note(just_unlocked: list[str], let_slip: list[str] | None = None) 
 def respond(sl: dict, history: list[dict], player_message: str, *, suspect_id: str,
             game_id: str | None = None, evidence_lookup: dict[str, dict] | None = None,
             just_unlocked: list[str] | None = None, lang: str = "en",
-            let_slip: list[str] | None = None, said_before: list[str] | None = None) -> SuspectReply:
+            let_slip: list[str] | None = None, said_before: list[str] | None = None,
+            retry: bool = False) -> SuspectReply:
     just_unlocked = just_unlocked or []
     if just_unlocked:
         # Secrets unlocked on this turn are admitted NOW (stage note), not "already".
         sl = {**sl, "unlocked_secrets": [s for s in sl["unlocked_secrets"] if s not in just_unlocked]}
     player_message = player_message + admission_note(just_unlocked, let_slip)
+    if retry:
+        player_message += RETRY_NOTE
     messages = build_messages(sl, history, player_message, evidence_lookup,
                               admitting_now=bool(just_unlocked), said_before=said_before)
     tag = f"suspect:{suspect_id}:{lang}"  # the language part only matters for mock replies

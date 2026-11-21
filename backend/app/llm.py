@@ -99,7 +99,7 @@ def chat(messages: list[dict], *, tag: str = "", game_id: str | None = None,
     it is used for logs and to pick canned replies in mock mode."""
     s = get_settings()
     if s.llm_mode == "mock":
-        result = _mock_reply(tag)
+        result = _mock_judge(messages) if tag == "judge" else _mock_reply(tag)
     else:
         model = model or s.llm_model
         try:
@@ -213,3 +213,19 @@ def _mock_reply(tag: str) -> LLMResult:
     text = json.dumps({"reply": reply, "emotion_hint": emotion, "claims": claims, "mentioned": mentioned},
                       ensure_ascii=False)
     return LLMResult(text=text, model="mock", input_tokens=0, output_tokens=0, cost_usd=0.0)
+
+
+def _mock_judge(messages: list[dict]) -> LLMResult:
+    """Mock judge: passes every draft, except that on an admission turn it reports a
+    caught self-contradiction (first earlier statement vs the new admission), so the
+    contradiction effect can be seen in mock mode. No network."""
+    user = messages[-1]["content"] if messages else ""
+    verdict = {"leak": False, "contradiction_with_legend": False, "self_contradiction": None,
+               "reason": "mock"}
+    if "admits a secret: yes" in user:
+        earlier = user.split("EARLIER STATEMENTS BY THIS SUSPECT:\n", 1)[-1].split("\n", 1)[0]
+        draft = user.split("DRAFT REPLY:\n", 1)[-1].split("\n", 1)[0]
+        if earlier.startswith("- ") and earlier != "- (none)":
+            verdict["self_contradiction"] = {"earlier": earlier[2:], "now": draft[:200], "speaker": ""}
+    return LLMResult(text=json.dumps(verdict, ensure_ascii=False), model="mock",
+                     input_tokens=0, output_tokens=0, cost_usd=0.0)

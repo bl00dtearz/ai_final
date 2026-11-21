@@ -83,3 +83,12 @@ A log of choices made during the project, why they were made and what went wrong
 - **Tuning:** Ivy's safety net lowered from nerves ≥ 50 to ≥ 45 (at most 5 questions to her), so one stubborn suspect can't eat a third of the 20 questions.
 - **Real-model check (nemotron-3.5-lightning:free, Russian, 8 requests):** Otto let the tape slip and reported it (E2) ✓; Ivy once named the desk without reporting it (fixed above) and once didn't mention it at all (allowed: "only when pressed"; the safety net covers it) ✓; Silas explained the tape away with his lie after E2, then broke after E3 and admitted "Midnight Static" was his song while still denying the murder (S3, as designed) ✓.
 - **Known issue:** English words still slip into Russian replies ("credit", "Вейla"). To be handled by the judge (week 3) or a stronger model.
+
+## 2026-11-21 — Judge loop and caught contradictions
+- **Decision:** `backend/app/judge.py` is the only agent that sees the full truth. It returns `{leak, contradiction_with_legend, self_contradiction, reason}`. A leak or a legend contradiction → the suspect regenerates (max 2 retries) → safe in-character deflection. A self-contradiction is shown to the player as caught (`contradiction` in the API) and shakes the suspect (+10 nerves, like a caught lie).
+- **The judge's reason never goes back to the suspect.** The reason may quote the truth ("Silas killed Vale at 23:35"); passing it on would break the core rule. The retry note is generic ("your previous answer broke your character's rules"). Tested.
+- **Free tier (user's choice): `JUDGE_MODE=risky` (default)** runs the judge only when the draft states facts (non-empty `claims`) or admits a secret; `always` and `off` exist for the eval. This is the PLAN.md risk mitigation "judge only on replies touching secrets or claims".
+- **Fail open:** if the judge is rate-limited or returns unreadable output, the draft is used and `ok: false` is stored, so the eval can count judge failures. A down judge must not block the game.
+- The judge also gets the statements the player heard from other suspects (their `claims`), so it can catch contradictions between witnesses (CLAUDE.md game rule).
+- Per-turn judge data (retries, rejections, contradiction) is stored in a new `turns.extra_json` column, with an automatic migration for older databases.
+- Mock mode has a mock judge: it passes everything, but on an admission turn reports the suspect's first earlier statement as a caught contradiction, so the effect can be built and tested without spending requests.

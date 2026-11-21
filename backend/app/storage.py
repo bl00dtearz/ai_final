@@ -33,6 +33,11 @@ def _connect() -> sqlite3.Connection:
     conn = sqlite3.connect(get_settings().db_path)
     conn.row_factory = sqlite3.Row
     conn.executescript(_SCHEMA)
+    # migration for databases created before the judge: per-turn extra data (JSON)
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(turns)")}
+    if "extra_json" not in cols:
+        conn.execute("ALTER TABLE turns ADD COLUMN extra_json TEXT NOT NULL DEFAULT '{}'")
+        conn.commit()
     return conn
 
 
@@ -53,17 +58,19 @@ def load_game(game_id: str) -> GameState | None:
 
 
 def add_turn(game_id: str, suspect_id: str, kind: str, player_text: str,
-             reply: str, claims: list[str]) -> None:
+             reply: str, claims: list[str], extra: dict | None = None) -> None:
+    """`extra`: judge result and caught contradiction for this turn (shown in the log)."""
     with closing(_connect()) as conn, conn:
         conn.execute(
-            "INSERT INTO turns (game_id, suspect_id, kind, player_text, reply, claims_json, created_at) "
-            "VALUES (?,?,?,?,?,?,?)",
-            (game_id, suspect_id, kind, player_text, reply, json.dumps(claims), time.time()))
+            "INSERT INTO turns (game_id, suspect_id, kind, player_text, reply, claims_json, extra_json, "
+            "created_at) VALUES (?,?,?,?,?,?,?,?)",
+            (game_id, suspect_id, kind, player_text, reply, json.dumps(claims),
+             json.dumps(extra or {}, ensure_ascii=False), time.time()))
 
 
 def get_turns(game_id: str, suspect_id: str | None = None, limit: int | None = None) -> list[dict]:
     """Turns oldest-first. With `limit`, returns the last `limit` turns."""
-    sql = "SELECT suspect_id, kind, player_text, reply, claims_json FROM turns WHERE game_id=?"
+    sql = "SELECT suspect_id, kind, player_text, reply, claims_json, extra_json FROM turns WHERE game_id=?"
     args: list = [game_id]
     if suspect_id:
         sql += " AND suspect_id=?"
@@ -75,4 +82,5 @@ def get_turns(game_id: str, suspect_id: str | None = None, limit: int | None = N
     with closing(_connect()) as conn:
         rows = conn.execute(sql, args).fetchall()
     return [{"suspect_id": r["suspect_id"], "kind": r["kind"], "player_text": r["player_text"],
-             "reply": r["reply"], "claims": json.loads(r["claims_json"])} for r in reversed(rows)]
+             "reply": r["reply"], "claims": json.loads(r["claims_json"]),
+             "extra": json.loads(r["extra_json"] or "{}")} for r in reversed(rows)]
