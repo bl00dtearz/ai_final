@@ -99,3 +99,10 @@ A log of choices made during the project, why they were made and what went wrong
 - **Why:** it makes the extra locations matter in play, and finding evidence becomes an action, not just a pop-up.
 - **Bug found while doing it:** after moving the evidence from clues to hotspots, a clue with no direct evidence counted as "useless" (`all([])` is True) and was never offered to the suspect. Clue usefulness now includes the evidence behind the hotspots it opens (`clue_evidence`).
 - Flavour hotspots carry extra hints without new evidence ids (the gold record is the "Midnight Static" award; the archive log is signed "S.C."; the loading dock door opens without a key).
+
+## 2026-11-21 — City map and campaign (user's extra request)
+- **Decision:** `cases/map.json` lists 7 incidents in Port Lumen with a position on the map, a district and a teaser, in English and Russian. Only "Last Take" has a case file; the others are teasers ("case file in preparation"), as the user asked: no scenarios written for them.
+- **Unlock rules depend on how the player finished:** a correct solve opens two incidents; accusing the wrong person opens "The Wrong Man"; a fast solve (≥ 8 questions left) opens "Static Night"; finding Vale's royalty ledger (E4) opens "Paper Trail"; "Paper Moon" needs three solved cases (locked in v1.0). A rule holds if *any* finished game satisfies it, so unlocks are kept.
+- **Locked incidents keep their mystery:** the map shows only the district and a hint, not the name or teaser.
+- **Progress is stored on the server** per anonymous player id (`crypto.randomUUID()` in the browser, validated by a regex). No accounts: this is a single-player game, and the id only groups games for the map. `POST /games` refuses a case that is not open on the player's map (403).
+- New column `games.player_id` with an automatic migration, like `turns.extra_json`.

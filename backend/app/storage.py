@@ -38,6 +38,11 @@ def _connect() -> sqlite3.Connection:
     if "extra_json" not in cols:
         conn.execute("ALTER TABLE turns ADD COLUMN extra_json TEXT NOT NULL DEFAULT '{}'")
         conn.commit()
+    # migration for the city map: which player a game belongs to
+    gcols = {r["name"] for r in conn.execute("PRAGMA table_info(games)")}
+    if "player_id" not in gcols:
+        conn.execute("ALTER TABLE games ADD COLUMN player_id TEXT")
+        conn.commit()
     return conn
 
 
@@ -45,10 +50,11 @@ def save_game(state: GameState) -> None:
     now = time.time()
     with closing(_connect()) as conn, conn:
         conn.execute(
-            "INSERT INTO games (id, state_json, cost_usd, created_at, updated_at) VALUES (?,?,?,?,?) "
+            "INSERT INTO games (id, state_json, cost_usd, player_id, created_at, updated_at) "
+            "VALUES (?,?,?,?,?,?) "
             "ON CONFLICT(id) DO UPDATE SET state_json=excluded.state_json, "
             "cost_usd=excluded.cost_usd, updated_at=excluded.updated_at",
-            (state.id, state.model_dump_json(), state.cost_usd, now, now))
+            (state.id, state.model_dump_json(), state.cost_usd, state.player_id, now, now))
 
 
 def load_game(game_id: str) -> GameState | None:
@@ -84,3 +90,11 @@ def get_turns(game_id: str, suspect_id: str | None = None, limit: int | None = N
     return [{"suspect_id": r["suspect_id"], "kind": r["kind"], "player_text": r["player_text"],
              "reply": r["reply"], "claims": json.loads(r["claims_json"]),
              "extra": json.loads(r["extra_json"] or "{}")} for r in reversed(rows)]
+
+
+def list_games(player_id: str) -> list[GameState]:
+    """All games of one (anonymous) player, oldest first."""
+    with closing(_connect()) as conn:
+        rows = conn.execute("SELECT state_json FROM games WHERE player_id=? ORDER BY created_at",
+                            (player_id,)).fetchall()
+    return [GameState.model_validate_json(r["state_json"]) for r in rows]

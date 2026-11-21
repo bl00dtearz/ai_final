@@ -5,13 +5,13 @@ This file only wires them together and turns errors into HTTP responses.
 """
 import logging
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import game, judge, llm, storage, suspect
+from . import campaign, game, judge, llm, storage, suspect
 from .case_loader import load_case
 from .game import RuleError
-from .models import AccuseRequest, AskRequest, InspectRequest, NewGameRequest, PresentRequest
+from .models import PLAYER_ID, AccuseRequest, AskRequest, InspectRequest, NewGameRequest, PresentRequest
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 
@@ -60,9 +60,18 @@ def create_game(req: NewGameRequest):
         case = load_case(req.case_id)
     except (FileNotFoundError, ValueError):
         raise HTTPException(404, "Case not found")
-    state = game.new_game(case, req.lang)
+    games = storage.list_games(req.player_id) if req.player_id else []
+    if not campaign.case_is_open(case.id, games):
+        raise HTTPException(403, "This case is not open on your map yet")
+    state = game.new_game(case, req.lang, req.player_id)
     storage.save_game(state)
     return game.public_view(case, state)
+
+
+@app.get("/campaign")
+def get_campaign(player_id: str = Query(pattern=PLAYER_ID), lang: str = "en"):
+    """The city map for one player: which incidents are open, solved, coming soon or locked."""
+    return campaign.campaign_view(storage.list_games(player_id), lang)
 
 
 @app.get("/games/{game_id}")

@@ -58,6 +58,7 @@ class GameState(BaseModel):
     lang: Lang = "en"
     clues_found: list[str] = Field(default_factory=list)
     inspected: list[str] = Field(default_factory=list)   # "location/hotspot"
+    player_id: str | None = None                         # anonymous, for the city map
 
     @property
     def finished(self) -> bool:
@@ -128,12 +129,13 @@ def text_motive(case: Case, motive_id: str, lang: str) -> str:
 
 # ---------- creating a game ----------
 
-def new_game(case: Case, lang: Lang = "en") -> GameState:
+def new_game(case: Case, lang: Lang = "en", player_id: str | None = None) -> GameState:
     active_ev = active_evidence_ids(case)
     return GameState(
         id=uuid.uuid4().hex,
         case_id=case.id,
         lang=lang,
+        player_id=player_id,
         questions_left=MAX_QUESTIONS,
         evidence_found=[e.id for e in case.evidence if e.found_at_start and e.id in active_ev],
         suspects={sid: SuspectState(nerves=case.suspect(sid).nerves_start)

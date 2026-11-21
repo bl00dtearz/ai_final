@@ -289,9 +289,13 @@ class Case(BaseModel):
 # ---------- API payloads ----------
 
 
+PLAYER_ID = r"^[0-9a-fA-F-]{8,64}$"  # anonymous id made by the browser (crypto.randomUUID)
+
+
 class NewGameRequest(BaseModel):
     case_id: str = "case_01_last_take"
     lang: Lang = "en"
+    player_id: str | None = Field(default=None, pattern=PLAYER_ID)
 
 
 class AskRequest(BaseModel):
