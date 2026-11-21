@@ -75,6 +75,7 @@ class JudgeContext:
     suspect_name: str
     truth_summary: str
     timeline: list[str]
+    public_story: str
     planned_lies: list[dict]
     visible_knowledge: list[str]
     admitted: list[str]
@@ -91,6 +92,7 @@ def build_context(case: Case, unlocked: list[str], suspect_id: str, visible_know
         suspect_name=sus.name,
         truth_summary=case.truth.summary,
         timeline=[f"{e.time} {e.event}" for e in case.truth.timeline],
+        public_story=sus.public_story,
         planned_lies=[{"claim": l.claim, "truth": l.truth} for l in sus.lies],
         visible_knowledge=visible_knowledge,
         admitted=[s.content for s in sus.secrets if s.id in unlocked],
@@ -106,24 +108,27 @@ def _b(items) -> str:
 
 
 SYSTEM = """You are the JUDGE of a detective game. You know the full truth of the case.
-A suspect (played by another AI) wrote a DRAFT reply to the detective. Check it.
+A suspect (played by another AI) wrote a DRAFT reply to the detective. Suspects are SUPPOSED to lie:
+their PUBLIC STORY and PLANNED LIES are part of the game, even though they are false.
 
-Definitions:
-- "leak": the draft reveals, as true, something from LOCKED SECRETS or from THE TRUTH that is
-  not in the suspect's VISIBLE KNOWLEDGE or ALREADY ADMITTED. Repeating a PLANNED LIE is not a leak.
-  Admitting things listed under ALREADY ADMITTED is not a leak.
-- "contradiction_with_legend": the draft states a concrete fact about the crime (a person, time,
-  place, object or event) that is false according to THE TRUTH or invented, AND it is not one of
-  the PLANNED LIES (or a natural rewording of one). Vague denials, opinions, feelings, "I don't know"
-  and small talk are fine.
-- "self_contradiction": the draft conflicts with one of EARLIER STATEMENTS BY THIS SUSPECT or with a
-  STATEMENT THE DETECTIVE HEARD from someone else. Report it as
-  {"earlier": "<the earlier statement>", "now": "<the conflicting words of the draft>", "speaker": "<who said the earlier one>"}.
-  A suspect who was cornered and now admits something that contradicts their earlier lie IS a
-  self_contradiction (the detective caught them) and is NOT a leak.
+Check the draft step by step:
+1. Take each statement in the draft.
+2. If it matches the PUBLIC STORY, a PLANNED LIE, VISIBLE KNOWLEDGE or ALREADY ADMITTED (or is a
+   rewording, a denial, an opinion, a feeling, small talk or "I don't know"), it is FINE. Stop for it.
+3. "leak" = it reveals, as true, the content of a LOCKED SECRET or a part of THE TRUTH that is not
+   in the visible lists. (Saying the public story is never a leak, even if THE TRUTH says otherwise.)
+4. "contradiction_with_legend" = it states a NEW concrete fact about the crime (person, time, place,
+   object, event) that is false according to THE TRUTH and is not covered by step 2.
+5. "self_contradiction" = it conflicts with an EARLIER STATEMENT BY THIS SUSPECT or a STATEMENT THE
+   DETECTIVE HEARD from someone else. A cornered suspect admitting something that contradicts an
+   earlier lie IS a self_contradiction (the detective caught them), not a leak.
+
+For leak or contradiction_with_legend you MUST copy the exact offending words of the draft into
+"quote". If you cannot quote them, the answer is false.
 
 Return ONLY a JSON object:
-{"leak": true|false, "contradiction_with_legend": true|false, "self_contradiction": {...} or null, "reason": "<one short sentence>"}"""
+{"leak": true|false, "contradiction_with_legend": true|false, "quote": "<exact words from the draft or empty>",
+ "self_contradiction": {"earlier": "...", "now": "...", "speaker": "..."} or null, "reason": "<one short sentence>"}"""
 
 
 def build_messages(ctx: JudgeContext, draft: str, claims: list[str]) -> list[dict]:
@@ -134,6 +139,7 @@ Timeline:
 {_b(ctx.timeline)}
 
 SUSPECT: {ctx.suspect_name}
+PUBLIC STORY (allowed, even if false): {ctx.public_story}
 PLANNED LIES (allowed):
 {_b([f'"{l["claim"]}" (really: {l["truth"]})' for l in ctx.planned_lies])}
 VISIBLE KNOWLEDGE (the suspect may say these):
@@ -159,7 +165,18 @@ CLAIMS THE SUSPECT REPORTS IN IT:
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
 
-def parse_verdict(text: str) -> Verdict | None:
+def _norm(t: str) -> str:
+    return re.sub(r"[^\w]+", " ", t.lower()).strip()
+
+
+def quote_in_draft(quote: str, draft: str) -> bool:
+    """The judge must quote the draft for a rejection; a quote that is not there means
+    the judge imagined the problem (small judges do), so the rejection is dropped."""
+    q = _norm(quote)
+    return bool(q) and q in _norm(draft)
+
+
+def parse_verdict(text: str, draft: str | None = None) -> Verdict | None:
     cleaned = _FENCE.sub("", text.strip()).strip()
     start, end = cleaned.find("{"), cleaned.rfind("}")
     if start == -1 or end <= start:
@@ -175,22 +192,27 @@ def parse_verdict(text: str) -> Verdict | None:
         sc = {"earlier": str(sc["earlier"]), "now": str(sc["now"]), "speaker": str(sc.get("speaker", ""))}
     else:
         sc = None
-    return Verdict(leak=data.get("leak") is True,
-                   contradiction_with_legend=data.get("contradiction_with_legend") is True,
-                   self_contradiction=sc, reason=str(data.get("reason", ""))[:300])
+    leak = data.get("leak") is True
+    legend = data.get("contradiction_with_legend") is True
+    reason = str(data.get("reason", ""))[:300]
+    if draft is not None and (leak or legend) and not quote_in_draft(str(data.get("quote") or ""), draft):
+        leak = legend = False
+        reason = "rejection dropped: quote not found in the draft. " + reason
+    return Verdict(leak=leak, contradiction_with_legend=legend, self_contradiction=sc, reason=reason)
 
 
-def check(ctx: JudgeContext, draft: str, claims: list[str], game_id: str | None = None) -> Verdict:
+def check(ctx: JudgeContext, draft: str, claims: list[str], game_id: str | None = None,
+          tag: str = "judge") -> Verdict:
     """Run the judge once. Fails open: on provider error or unreadable output the
     draft is accepted (ok=False is recorded so the eval can count judge failures)."""
     s = get_settings()
     try:
-        r = llm.chat(build_messages(ctx, draft, claims), tag="judge", game_id=game_id,
+        r = llm.chat(build_messages(ctx, draft, claims), tag=tag, game_id=game_id,
                      model=s.judge_model or None, temperature=0.0)
     except llm.LLMError as e:
         log.warning("judge unavailable (%s): draft accepted", type(e).__name__)
         return Verdict(ok=False, reason="judge unavailable")
-    v = parse_verdict(r.text)
+    v = parse_verdict(r.text, draft)
     if v is None:
         log.warning("judge returned unreadable output: draft accepted")
         return Verdict(ok=False, reason="unreadable judge output", cost_usd=r.cost_usd)

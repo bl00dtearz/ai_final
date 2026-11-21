@@ -99,7 +99,7 @@ def chat(messages: list[dict], *, tag: str = "", game_id: str | None = None,
     it is used for logs and to pick canned replies in mock mode."""
     s = get_settings()
     if s.llm_mode == "mock":
-        result = _mock_judge(messages) if tag == "judge" else _mock_reply(tag)
+        result = _mock_judge(messages) if tag in ("judge", "eval_judge") else _mock_reply(tag)
     else:
         model = model or s.llm_model
         try:

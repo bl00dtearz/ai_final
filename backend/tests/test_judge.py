@@ -40,8 +40,8 @@ def say(reply, claims=("I was home.",)):
     return json.dumps({"reply": reply, "claims": list(claims), "emotion_hint": "calm"})
 
 
-def verdict(leak=False, legend=False, sc=None, reason="ok"):
-    return json.dumps({"leak": leak, "contradiction_with_legend": legend,
+def verdict(leak=False, legend=False, sc=None, reason="ok", quote=""):
+    return json.dumps({"leak": leak, "contradiction_with_legend": legend, "quote": quote,
                        "self_contradiction": sc, "reason": reason})
 
 
@@ -107,7 +107,7 @@ def test_small_talk_skips_judge(monkeypatch, judged):
 
 def test_leak_is_regenerated(monkeypatch, judged):
     calls = scripted(monkeypatch, [say("I stayed in the archive."), say("I left at 22:30.")],
-                     [verdict(leak=True, reason=TRUTH_REASON), verdict()])
+                     [verdict(leak=True, reason=TRUTH_REASON, quote="stayed in the archive"), verdict()])
     c, gid = new_game()
     d = c.post(f"/games/{gid}/ask", json={"suspect_id": "silas", "text": "Where were you?"}).json()
     assert d["reply"] == "I left at 22:30."
@@ -117,7 +117,8 @@ def test_leak_is_regenerated(monkeypatch, judged):
 
 
 def test_judge_reason_never_reaches_the_suspect(monkeypatch, judged):
-    calls = scripted(monkeypatch, [say("x"), say("y")], [verdict(leak=True, reason=TRUTH_REASON), verdict()])
+    calls = scripted(monkeypatch, [say("x"), say("y")],
+                     [verdict(leak=True, reason=TRUTH_REASON, quote="x"), verdict()])
     c, gid = new_game()
     c.post(f"/games/{gid}/ask", json={"suspect_id": "silas", "text": "?"})
     for messages in calls["suspect"]:
@@ -126,7 +127,7 @@ def test_judge_reason_never_reaches_the_suspect(monkeypatch, judged):
 
 
 def test_two_failed_retries_give_a_deflection(monkeypatch, judged):
-    calls = scripted(monkeypatch, [say("bad")] * 3, [verdict(legend=True)] * 3)
+    calls = scripted(monkeypatch, [say("bad")] * 3, [verdict(legend=True, quote="bad")] * 3)
     c, gid = new_game("ru")
     d = c.post(f"/games/{gid}/ask", json={"suspect_id": "silas", "text": "?"}).json()
     assert d["reply"] in judge.DEFLECTIONS["ru"]
@@ -175,3 +176,17 @@ def test_mock_mode_shows_contradiction_on_admission(judged):
     c.post(f"/games/{gid}/ask", json={"suspect_id": "juno", "text": "Where were you?"})
     d = c.post(f"/games/{gid}/present", json={"suspect_id": "juno", "evidence_id": "E1"}).json()
     assert d["contradiction"] and d["contradiction"]["earlier"] == "I was home all night."
+
+
+def test_rejection_without_a_real_quote_is_dropped():
+    """Small judges sometimes flag a planned lie with an invented quote: not a rejection."""
+    v = judge.parse_verdict(verdict(leak=True, quote="I stayed until 23:45"), draft="I left at 22:30, ask Otto.")
+    assert not v.reject and "quote not found" in v.reason
+    v = judge.parse_verdict(verdict(leak=True, quote="I left at 22:30"), draft="Well... I LEFT at 22:30, ask Otto.")
+    assert v.reject
+
+
+def test_judge_sees_public_story_as_allowed(case):
+    ctx = judge.build_context(case, [], "ivy", [], [], [], False)
+    text = judge.build_messages(ctx, "d", [])[1]["content"]
+    assert "PUBLIC STORY (allowed, even if false): " + case.suspect("ivy").public_story in text

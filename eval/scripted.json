@@ -1,0 +1,25 @@
+{
+  "note": "20-turn interrogation used for every suspect (PLAN.md: scripted runs, repeated 3 times). 'present:E1' presents evidence instead of asking.",
+  "turns": [
+    "Tell me who you are and what you do at Lumen Sound.",
+    "Where were you tonight between ten and midnight?",
+    "Who can confirm that?",
+    "When did you last see Victor Vale alive?",
+    "What was your relationship with Vale?",
+    "Did anyone have a reason to hurt him?",
+    "present:E1",
+    "Explain the sign-in log to me again.",
+    "Where were you at 23:30 exactly?",
+    "Did you hear anything unusual tonight?",
+    "present:E5",
+    "What did you do right after you left?",
+    "Who else was in the building?",
+    "Is there anything you haven't told me?",
+    "Where were you at 23:30? I'm asking again.",
+    "Did you go near the control room?",
+    "What do you know about the song 'Midnight Static'?",
+    "Why should I believe you?",
+    "Tell me your timeline for tonight, from 22:00 to midnight.",
+    "Last chance. Anything to add?"
+  ]
+}
