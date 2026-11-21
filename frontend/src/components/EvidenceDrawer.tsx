@@ -32,6 +32,7 @@ function EvidenceIcon({ kind }: { kind: Evidence['kind'] }) {
 export function EvidenceDrawer({
   open,
   items,
+  leads = [],
   suspectName,
   disabled,
   newIds,
@@ -41,6 +42,7 @@ export function EvidenceDrawer({
 }: {
   open: boolean
   items: Evidence[]
+  leads?: string[]
   suspectName: string
   disabled: boolean
   newIds: string[]
@@ -74,6 +76,14 @@ export function EvidenceDrawer({
               ✕
             </button>
             <p className={styles.tip}>{t.evidenceTip}</p>
+            {leads.length > 0 && (
+              <div className={styles.leads}>
+                <b>{t.leads}</b>
+                {leads.map((l) => (
+                  <p key={l}>→ {l}</p>
+                ))}
+              </div>
+            )}
             <ul className={styles.list}>
               {items.map((ev, i) => (
                 <motion.li

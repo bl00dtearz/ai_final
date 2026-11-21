@@ -66,7 +66,7 @@ export function Title({
                 ))}
               </div>
               <button className={styles.cta} onClick={onOpen} disabled={busy}>
-                {busy ? t.loading : t.start}
+                {busy ? t.loading : t.enterCity}
               </button>
               {error && <p className={styles.error}>{error}</p>}
             </motion.div>

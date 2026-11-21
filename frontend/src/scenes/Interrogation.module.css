@@ -41,8 +41,9 @@
 .sideButtons {
   position: absolute;
   right: 32px;
-  top: 38%;
+  top: 19%;
   z-index: 6;
+  transition: right 0.3s ease;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -50,6 +51,8 @@
 }
 
 .evidenceBtn,
+.placesBtn,
+.logBtn,
 .accuseBtn {
   position: relative;
   min-width: 190px;
@@ -90,11 +93,15 @@
 }
 
 .evidenceBtn:hover:not(:disabled),
+.placesBtn:hover:not(:disabled),
+.logBtn:hover:not(:disabled),
 .accuseBtn:hover:not(:disabled) {
   transform: translateX(-6px);
 }
 
 .evidenceBtn:disabled,
+.placesBtn:disabled,
+.logBtn:disabled,
 .accuseBtn:disabled {
   opacity: 0.5;
 }
@@ -150,4 +157,79 @@
   right: 24px;
   bottom: 20px;
   z-index: 8;
+}
+
+.sideButtons[data-shift='true'] {
+  right: 396px;
+}
+
+.placesBtn,
+.logBtn {
+  color: var(--cyan);
+  background: rgba(11, 13, 23, 0.85);
+  outline: 2px solid rgba(45, 226, 230, 0.6);
+  outline-offset: -2px;
+}
+
+.logBtn[data-on='true'] {
+  color: var(--night);
+  background: var(--cyan);
+}
+
+.toast[data-kind='lead'] {
+  color: var(--night);
+  background: var(--cyan);
+  box-shadow: var(--glow-cyan);
+  cursor: pointer;
+  white-space: normal;
+  max-width: 70%;
+  text-align: center;
+}
+
+/* a suspect at breaking point: RGB-split scanlines over the sprite */
+.glitch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(255, 46, 136, 0.12) 0 2px, transparent 2px 5px);
+  mix-blend-mode: screen;
+  animation: glitch 0.9s steps(2) infinite;
+}
+
+.sprite[data-breaking='true'] .glitch {
+  background: repeating-linear-gradient(to bottom, rgba(255, 46, 136, 0.35) 0 3px, rgba(45, 226, 230, 0.2) 3px 5px, transparent 5px 9px);
+  animation-duration: 0.18s;
+}
+
+@keyframes glitch {
+  0% { clip-path: inset(10% 0 60% 0); transform: translateX(-6px); }
+  50% { clip-path: inset(55% 0 15% 0); transform: translateX(6px); }
+  100% { clip-path: inset(30% 0 40% 0); transform: translateX(-3px); }
+}
+
+.breakTag {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 6px 26px;
+  font-family: var(--font-display);
+  font-size: 40px;
+  letter-spacing: 8px;
+  color: var(--night);
+  background: var(--magenta);
+  box-shadow: var(--glow-magenta);
+  transform: skewX(-12deg);
+}
+
+.placeLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch {
+    animation: none;
+  }
 }

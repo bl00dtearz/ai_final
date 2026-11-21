@@ -175,7 +175,17 @@ def test_mock_mode_shows_contradiction_on_admission(judged):
     c, gid = new_game()
     c.post(f"/games/{gid}/ask", json={"suspect_id": "juno", "text": "Where were you?"})
     d = c.post(f"/games/{gid}/present", json={"suspect_id": "juno", "evidence_id": "E1"}).json()
-    assert d["contradiction"] and d["contradiction"]["earlier"] == "I was home all night."
+    # the player sees Juno's real earlier line (not the short English claim) and her name
+    assert d["contradiction"]["earlier"].startswith("I was home all night, detective.")
+    assert d["contradiction"]["speaker"] == "Juno Hart"
+
+
+def test_contradiction_shows_the_earlier_reply_in_russian(judged):
+    c, gid = new_game("ru")
+    c.post(f"/games/{gid}/ask", json={"suspect_id": "juno", "text": "Где вы были?"})
+    d = c.post(f"/games/{gid}/present", json={"suspect_id": "juno", "evidence_id": "E1"}).json()
+    assert d["contradiction"]["earlier"].startswith("Я всю ночь была дома")
+    assert d["contradiction"]["speaker"] == "Джуно Харт"
 
 
 def test_rejection_without_a_real_quote_is_dropped():

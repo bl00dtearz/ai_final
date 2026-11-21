@@ -56,6 +56,27 @@
   padding-left: 10px;
 }
 
+.leads {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--cyan);
+  background: rgba(45, 226, 230, 0.06);
+  border: 1px dashed rgba(45, 226, 230, 0.35);
+}
+
+.leads b {
+  display: block;
+  margin-bottom: 4px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.leads p {
+  margin: 2px 0;
+}
+
 .list {
   list-style: none;
   margin: 0;

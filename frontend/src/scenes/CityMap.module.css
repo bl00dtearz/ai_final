@@ -1,0 +1,255 @@
+.root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--night);
+  display: grid;
+  place-items: center;
+}
+
+/* keeps the map 16:9 so pins (in %) stay on their places */
+.frame {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+}
+
+.top {
+  position: absolute;
+  top: 16px;
+  left: 24px;
+  right: 24px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.top h1 {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+}
+
+.back {
+  padding: 8px 16px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--ink-dim);
+  background: rgba(11, 13, 23, 0.8);
+  border: 1px solid var(--ink-faint);
+}
+
+.error {
+  position: absolute;
+  top: 70px;
+  left: 24px;
+  font-family: var(--font-mono);
+  color: var(--magenta);
+}
+
+/* ---------- pins ---------- */
+.pin {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.marker {
+  width: 22px;
+  height: 22px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--cyan);
+  box-shadow: var(--glow-cyan);
+}
+
+.pin[data-status='open'] .marker {
+  animation: beacon 1.6s infinite;
+}
+
+.pin[data-status='solved'] .marker {
+  background: var(--night);
+  border: 3px solid var(--cyan);
+}
+
+.pin[data-status='coming_soon'] .marker {
+  background: var(--amber);
+  box-shadow: var(--glow-amber);
+}
+
+.pin[data-status='locked'] .marker {
+  background: var(--night-3);
+  border: 2px dashed var(--ink-faint);
+  box-shadow: none;
+}
+
+.pin[data-selected='true'] .marker {
+  outline: 2px solid var(--magenta);
+  outline-offset: 4px;
+}
+
+@keyframes beacon {
+  50% {
+    box-shadow: 0 0 0 10px rgba(45, 226, 230, 0), var(--glow-cyan);
+    filter: brightness(1.4);
+  }
+}
+
+.pinLabel {
+  position: relative;
+  padding: 2px 10px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+  background: rgba(11, 13, 23, 0.85);
+}
+
+.pin[data-status='locked'] .pinLabel {
+  color: var(--ink-faint);
+}
+
+.newBadge {
+  position: absolute;
+  top: -16px;
+  right: -14px;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--night);
+  background: var(--magenta);
+  box-shadow: var(--glow-magenta);
+  animation: pop 1.2s infinite;
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* ---------- side card ---------- */
+.card {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 12;
+  width: min(400px, 36vw);
+  padding: 36px 26px 24px;
+  font-family: var(--font-mono);
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 176, 0, 0.03) 0 2px, transparent 2px 6px),
+    linear-gradient(160deg, #2a2216, #1a160f);
+  border: 1px solid rgba(255, 176, 0, 0.45);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+}
+
+.card[data-status='locked'] {
+  background: linear-gradient(160deg, #161827, #0d0f1a);
+  border-color: var(--ink-faint);
+}
+
+.stamp {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  padding: 3px 10px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--amber);
+  border: 2px solid var(--amber);
+  transform: rotate(4deg);
+}
+
+.card[data-status='solved'] .stamp,
+.card[data-status='open'] .stamp {
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.card[data-status='locked'] .stamp {
+  color: var(--ink-faint);
+  border-color: var(--ink-faint);
+}
+
+.district {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 36px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--amber);
+  text-shadow: var(--glow-amber);
+}
+
+.card[data-status='locked'] h2 {
+  color: var(--ink-faint);
+  text-shadow: none;
+}
+
+.teaser {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.hint {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+
+.cta {
+  padding: 12px 30px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--night);
+  background: var(--magenta);
+  border: none;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  box-shadow: var(--glow-magenta);
+}

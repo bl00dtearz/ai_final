@@ -302,6 +302,9 @@ def apply_mentions(state: GameState, case: Case, offered: list[str], mentioned: 
 
 def hotspot_status(state: GameState, location_id: str, hotspot) -> str:
     if hotspot.requires_clue and hotspot.requires_clue not in state.clues_found:
+        # the evidence already reached the player another way (e.g. Juno's S1 gives the tape)
+        if hotspot.reveals_evidence and all(e in state.evidence_found for e in hotspot.reveals_evidence):
+            return "done"
         return "locked"
     return "done" if f"{location_id}/{hotspot.id}" in state.inspected else "open"
 

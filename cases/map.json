@@ -2,51 +2,101 @@
   "city": "Port Lumen",
   "incidents": [
     {
-      "id": "last_take", "case_id": "case_01_last_take", "x": 47, "y": 42,
-      "name": "Last Take", "district": "Neon Mile · Lumen Sound studio",
+      "id": "last_take",
+      "case_id": "case_01_last_take",
+      "x": 47,
+      "y": 42,
+      "name": "Last Take",
+      "district": "Neon Mile · Lumen Sound studio",
       "teaser": "A legendary producer is found dead in his studio at 2 a.m. The tape machine was still rolling.",
-      "unlock": {"always": true}
+      "unlock": {
+        "always": true
+      }
     },
     {
-      "id": "low_tide", "case_id": null, "x": 18, "y": 72,
-      "name": "Low Tide", "district": "Harbor · Pier 9",
+      "id": "low_tide",
+      "case_id": null,
+      "x": 18,
+      "y": 72,
+      "name": "Low Tide",
+      "district": "Harbor · Pier 9",
       "teaser": "The night watchman of a cargo ship vanished between two foghorn signals. His lamp is still burning on the deck.",
-      "unlock": {"after": "case_01_last_take", "result": "correct"},
+      "unlock": {
+        "after": "case_01_last_take",
+        "result": "correct"
+      },
       "hint": "Solve the case at Lumen Sound."
     },
     {
-      "id": "neon_ledger", "case_id": null, "x": 68, "y": 30,
-      "name": "Neon Ledger", "district": "Financial Quarter · Starlight Arcade",
+      "id": "neon_ledger",
+      "case_id": null,
+      "x": 70,
+      "y": 34,
+      "name": "Neon Ledger",
+      "district": "Financial Quarter · Starlight Arcade",
       "teaser": "An accountant falls from the roof of the city's brightest arcade. In his pocket, a token from a machine that was never built.",
-      "unlock": {"after": "case_01_last_take", "result": "correct"},
+      "unlock": {
+        "after": "case_01_last_take",
+        "result": "correct"
+      },
       "hint": "Solve the case at Lumen Sound."
     },
     {
-      "id": "wrong_man", "case_id": null, "x": 84, "y": 70,
-      "name": "The Wrong Man", "district": "Ironside · County Jail",
+      "id": "wrong_man",
+      "case_id": null,
+      "x": 88,
+      "y": 18,
+      "name": "The Wrong Man",
+      "district": "Ironside · County Jail",
       "teaser": "A letter arrives from the jail: the person you accused swears they were set up. Someone wants the case reopened.",
-      "unlock": {"after": "case_01_last_take", "result": "wrong"},
+      "unlock": {
+        "after": "case_01_last_take",
+        "result": "wrong"
+      },
       "hint": "Some doors only open when the detective gets it wrong."
     },
     {
-      "id": "static_night", "case_id": null, "x": 30, "y": 18,
-      "name": "Static Night", "district": "Radio Hill · KLMN tower",
+      "id": "static_night",
+      "case_id": null,
+      "x": 30,
+      "y": 18,
+      "name": "Static Night",
+      "district": "Radio Hill · KLMN tower",
       "teaser": "The city's favourite night DJ goes silent in the middle of a live broadcast. The station keeps playing static.",
-      "unlock": {"after": "case_01_last_take", "result": "correct", "min_questions_left": 8},
+      "unlock": {
+        "after": "case_01_last_take",
+        "result": "correct",
+        "min_questions_left": 8
+      },
       "hint": "Solve the Lumen Sound case fast: with 8 or more questions to spare."
     },
     {
-      "id": "paper_trail", "case_id": null, "x": 60, "y": 62,
-      "name": "Paper Trail", "district": "Bank Row · First Lumen Savings",
+      "id": "paper_trail",
+      "case_id": null,
+      "x": 52,
+      "y": 64,
+      "name": "Paper Trail",
+      "district": "Bank Row · First Lumen Savings",
       "teaser": "Forged royalty papers surface at a bank. Whoever was buying them from Lumen Sound is still out there.",
-      "unlock": {"after": "case_01_last_take", "evidence": ["E4"]},
+      "unlock": {
+        "after": "case_01_last_take",
+        "evidence": [
+          "E4"
+        ]
+      },
       "hint": "Find Vale's royalty ledger."
     },
     {
-      "id": "paper_moon", "case_id": null, "x": 44, "y": 82,
-      "name": "Paper Moon", "district": "Old Town · Rialto Cinema",
+      "id": "paper_moon",
+      "case_id": null,
+      "x": 44,
+      "y": 82,
+      "name": "Paper Moon",
+      "district": "Old Town · Rialto Cinema",
       "teaser": "The last reel of a midnight screening is stolen, together with the projectionist.",
-      "unlock": {"solved_count": 3},
+      "unlock": {
+        "solved_count": 3
+      },
       "hint": "Solve three cases in Port Lumen."
     }
   ],
@@ -54,26 +104,47 @@
     "ru": {
       "city": "Порт-Люмен",
       "incidents": {
-        "last_take": {"name": "Последний дубль", "district": "Неоновая миля · студия Lumen Sound",
-          "teaser": "Легендарного продюсера находят мёртвым в его студии в 2 часа ночи. Магнитофон всё ещё крутился."},
-        "low_tide": {"name": "Отлив", "district": "Гавань · пирс 9",
+        "last_take": {
+          "name": "Последний дубль",
+          "district": "Неоновая миля · студия Lumen Sound",
+          "teaser": "Легендарного продюсера находят мёртвым в его студии в 2 часа ночи. Магнитофон всё ещё крутился."
+        },
+        "low_tide": {
+          "name": "Отлив",
+          "district": "Гавань · пирс 9",
           "teaser": "Ночной вахтенный грузового судна исчез между двумя гудками туманного горна. Его фонарь всё ещё горит на палубе.",
-          "hint": "Раскройте дело в Lumen Sound."},
-        "neon_ledger": {"name": "Неоновый счёт", "district": "Финансовый квартал · аркада «Старлайт»",
+          "hint": "Раскройте дело в Lumen Sound."
+        },
+        "neon_ledger": {
+          "name": "Неоновый счёт",
+          "district": "Финансовый квартал · аркада «Старлайт»",
           "teaser": "Бухгалтер падает с крыши самой яркой аркады города. В кармане у него жетон от автомата, которого никогда не выпускали.",
-          "hint": "Раскройте дело в Lumen Sound."},
-        "wrong_man": {"name": "Не тот человек", "district": "Айронсайд · окружная тюрьма",
+          "hint": "Раскройте дело в Lumen Sound."
+        },
+        "wrong_man": {
+          "name": "Не тот человек",
+          "district": "Айронсайд · окружная тюрьма",
           "teaser": "Из тюрьмы приходит письмо: человек, которого вы обвинили, клянётся, что его подставили. Кто-то хочет вновь открыть дело.",
-          "hint": "Некоторые двери открываются, только когда детектив ошибается."},
-        "static_night": {"name": "Ночной эфир", "district": "Радио-холм · вышка KLMN",
+          "hint": "Некоторые двери открываются, только когда детектив ошибается."
+        },
+        "static_night": {
+          "name": "Ночной эфир",
+          "district": "Радио-холм · вышка KLMN",
           "teaser": "Любимый ночной диджей города замолкает посреди прямого эфира. Станция продолжает транслировать помехи.",
-          "hint": "Раскройте дело в Lumen Sound быстро: с запасом в 8 вопросов и больше."},
-        "paper_trail": {"name": "Бумажный след", "district": "Банковский ряд · банк First Lumen",
+          "hint": "Раскройте дело в Lumen Sound быстро: с запасом в 8 вопросов и больше."
+        },
+        "paper_trail": {
+          "name": "Бумажный след",
+          "district": "Банковский ряд · банк First Lumen",
           "teaser": "В банке всплывают поддельные бумаги о гонорарах. Тот, кто покупал их у Lumen Sound, всё ещё на свободе.",
-          "hint": "Найдите книгу гонораров Вейла."},
-        "paper_moon": {"name": "Бумажная луна", "district": "Старый город · кинотеатр «Риальто»",
+          "hint": "Найдите книгу гонораров Вейла."
+        },
+        "paper_moon": {
+          "name": "Бумажная луна",
+          "district": "Старый город · кинотеатр «Риальто»",
           "teaser": "С полуночного сеанса крадут последнюю катушку фильма вместе с киномехаником.",
-          "hint": "Раскройте три дела в Порт-Люмене."}
+          "hint": "Раскройте три дела в Порт-Люмене."
+        }
       }
     }
   }

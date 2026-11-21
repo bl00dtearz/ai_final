@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { api, ApiError, type AccusationResult, type GameView } from '../api'
+import { music } from '../audio/music'
 import { cue } from '../audio/sound'
 import { MuteToggle } from '../components/Hud'
 import { SceneBackground } from '../components/SceneBackground'
@@ -33,6 +34,10 @@ export function Accusation({
   const [phase, setPhase] = useState<Phase>(result ? 'verdict' : 'choose')
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    music.play(result ? 'reveal' : 'tension')
+  }, [result])
+
   async function accuse() {
     if (!culprit || !motive || !evidence) return
     setError('')
@@ -45,6 +50,7 @@ export function Accusation({
       window.setTimeout(() => {
         onDone(r)
         setPhase('verdict')
+        music.play('reveal')
         cue(r.correct ? 'found' : 'present')
       }, wait)
     } catch (e) {
@@ -245,7 +251,7 @@ function Verdict({ result, game, onRestart }: { result: AccusationResult; game: 
                 animate={{ opacity: 1 }}
                 transition={{ delay: rv.timeline.length * 0.18 + 0.5 }}
               >
-                {t.playAgain}
+                {t.backToMap}
               </motion.button>
             </>
           )}

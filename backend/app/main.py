@@ -142,7 +142,8 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
     game.apply_mentions(draft, case, offered, mentioned)
     new_clues = [c for c in draft.clues_found if c not in state.clues_found]
     game.apply_pressure(draft, suspect_id, r.emotion_hint)
-    contradiction = _localise_contradiction(case, draft.lang, extra.get("contradiction"))
+    contradiction = _localise_contradiction(case, draft.lang, extra.get("contradiction"),
+                                             storage.get_turns(game_id))
     if contradiction:
         game.apply_caught(draft, suspect_id)
     new_evidence = [e for e in draft.evidence_found if e not in state.evidence_found]
@@ -197,15 +198,24 @@ def _judge_loop(case, draft, suspect_id, sl, own_turns, game_id, r, admitting, r
     return r, cost, extra
 
 
-def _localise_contradiction(case, lang, c):
-    """Judge speaks English names; show the speaker in the game's language."""
+def _localise_contradiction(case, lang, c, turns=()):
+    """The judge compares short English `claims`. Show the player what was really said:
+    the earlier reply that contained that claim (in the game's language), and the speaker's
+    name in the game's language."""
     if not c:
         return None
-    speaker = c.get("speaker", "")
+    earlier, speaker = c["earlier"], c.get("speaker", "")
+    key = earlier.strip().lower()
+    for t in reversed(list(turns)):
+        if any(key == cl.strip().lower() or key in cl.strip().lower() or cl.strip().lower() in key
+               for cl in t["claims"] if cl.strip()):
+            earlier = t["reply"]
+            speaker = case.suspect(t["suspect_id"]).name
+            break
     for s in case.suspects:
         if speaker and (speaker == s.name or speaker.split()[0] == s.name.split()[0]):
             speaker = game.text_suspect(case, s.id, lang)["name"]
-    return {"earlier": c["earlier"], "now": c["now"], "speaker": speaker}
+    return {"earlier": earlier, "now": c["now"], "speaker": speaker}
 
 
 @app.post("/games/{game_id}/ask")

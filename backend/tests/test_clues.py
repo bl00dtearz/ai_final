@@ -210,3 +210,12 @@ def test_full_case_is_solvable_by_rules(case, state):
     assert "S3" in state.suspects["silas"].unlocked
     assert state.questions_left >= 0
     assert game.accuse(state, case, "silas", "stolen_song", "E3").score == 100
+
+
+def test_hotspot_done_when_its_evidence_came_another_way(case, state):
+    game.present(state, case, "juno", "E1")              # S1 gives the tape directly
+    view = {loc["id"]: loc for loc in game.locations_view(case, state)}
+    tape = next(h for h in view["control_room"]["hotspots"] if h["id"] == "tape_machine")
+    assert tape["status"] == "done"
+    r = game.inspect(state, case, "control_room", "tape_machine")
+    assert not r["locked"] and r["new_evidence"] == []
