@@ -66,6 +66,8 @@ class Lie(BaseModel):
     id: str
     claim: str
     truth: str
+    # evidence that proves this claim false: calling the lie out with it works ("Lie!" button)
+    disproved_by: list[str] = Field(default_factory=list)
 
 
 class Clue(BaseModel):
@@ -90,6 +92,17 @@ class Secret(BaseModel):
     content: str
     unlock_condition: UnlockCondition
     reveals_evidence: list[str] = Field(default_factory=list)
+    # short public statement for the deduction board once admitted ("Juno: heard a man's voice")
+    testimony: str = ""
+
+
+class Deduction(BaseModel):
+    """Two facts on the board that together prove something. Card ids are evidence ids,
+    "location/hotspot" keys, or secret ids (the admitted testimony)."""
+    id: str
+    cards: list[str] = Field(min_length=2, max_length=2)
+    suspect_id: str          # who feels the pressure of this conclusion
+    conclusion: str
 
 
 class Suspect(BaseModel):
@@ -185,6 +198,10 @@ class Translation(BaseModel):
     glossary: dict[str, str] = Field(default_factory=dict)  # how names are written in this language
     locations: dict[str, LocationText] = Field(default_factory=dict)
     leads: dict[str, str] = Field(default_factory=dict)       # clue id -> lead text
+    testimonies: dict[str, str] = Field(default_factory=dict) # secret id -> testimony
+    deductions: dict[str, str] = Field(default_factory=dict)  # deduction id -> conclusion
+    questions: list[str] = Field(default_factory=list)        # quick questions
+    epilogues: dict[str, str] = Field(default_factory=dict)   # "solved" / suspect id -> text
 
 
 class Case(BaseModel):
@@ -198,6 +215,10 @@ class Case(BaseModel):
     evidence: list[Evidence]
     suspects: list[Suspect]
     locations: list[Location] = Field(default_factory=list)
+    deductions: list[Deduction] = Field(default_factory=list)
+    questions: list[str] = Field(default_factory=list)   # quick questions offered to the player
+    # epilogue after the accusation: "solved" (right culprit) or the wrongly accused suspect's id
+    epilogues: dict[str, str] = Field(default_factory=dict)
     i18n: dict[Lang, Translation] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -253,6 +274,26 @@ class Case(BaseModel):
             for clue in s.clues:
                 if not clue.reveals_evidence and clue.id not in opened:
                     raise ValueError(f"clue {clue.id} neither reveals evidence nor opens a hotspot")
+            for lie in s.lies:
+                for eid in lie.disproved_by:
+                    if eid not in evidence_ids:
+                        raise ValueError(f"lie {lie.id}: unknown evidence {eid!r}")
+
+        card_ids = set(evidence_ids) | {f"{loc.id}/{h.id}" for loc in self.locations for h in loc.hotspots}             | {sec.id for s in self.suspects for sec in s.secrets if sec.testimony}
+        ded_ids = [d.id for d in self.deductions]
+        if len(ded_ids) != len(set(ded_ids)):
+            raise ValueError("duplicate deduction id")
+        for d in self.deductions:
+            if d.suspect_id not in suspect_ids:
+                raise ValueError(f"deduction {d.id}: unknown suspect {d.suspect_id!r}")
+            for c in d.cards:
+                if c not in card_ids:
+                    raise ValueError(f"deduction {d.id}: unknown card {c!r}")
+            if d.cards[0] == d.cards[1]:
+                raise ValueError(f"deduction {d.id}: a card can't be linked to itself")
+        for key in self.epilogues:
+            if key != "solved" and key not in suspect_ids:
+                raise ValueError(f"epilogue {key!r} is neither 'solved' nor a suspect")
 
         # a translation must cover exactly the same ids
         for lang, tr in self.i18n.items():
@@ -271,6 +312,14 @@ class Case(BaseModel):
                         raise ValueError(f"i18n.{lang}.locations.{loc.id}: hotspot ids don't match")
             if set(tr.leads) != {c.id for s in self.suspects for c in s.clues if c.lead}:
                 raise ValueError(f"i18n.{lang}.leads: ids don't match the clues")
+            if set(tr.testimonies) != {sec.id for s in self.suspects for sec in s.secrets if sec.testimony}:
+                raise ValueError(f"i18n.{lang}.testimonies: ids don't match the secrets")
+            if set(tr.deductions) != set(ded_ids):
+                raise ValueError(f"i18n.{lang}.deductions: ids don't match the case")
+            if set(tr.epilogues) != set(self.epilogues):
+                raise ValueError(f"i18n.{lang}.epilogues: keys don't match the case")
+            if len(tr.questions) != len(self.questions):
+                raise ValueError(f"i18n.{lang}.questions: length doesn't match")
         return self
 
     def suspect(self, suspect_id: str) -> Suspect:
@@ -306,6 +355,18 @@ class AskRequest(BaseModel):
 class PresentRequest(BaseModel):
     suspect_id: str
     evidence_id: str
+
+
+class CalloutRequest(BaseModel):
+    """The player says the suspect is lying and backs it with a piece of evidence."""
+    suspect_id: str
+    evidence_id: str
+
+
+class DeduceRequest(BaseModel):
+    """Link two cards on the deduction board."""
+    a: str = Field(min_length=1, max_length=80)
+    b: str = Field(min_length=1, max_length=80)
 
 
 class AccuseRequest(BaseModel):

@@ -11,7 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import campaign, game, judge, llm, storage, suspect
 from .case_loader import load_case
 from .game import RuleError
-from .models import PLAYER_ID, AccuseRequest, AskRequest, InspectRequest, NewGameRequest, PresentRequest
+from .models import (PLAYER_ID, AccuseRequest, AskRequest, CalloutRequest, DeduceRequest, InspectRequest,
+                     NewGameRequest, PresentRequest)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 
@@ -31,6 +32,19 @@ RATE_LIMIT_LINE = {
 PROVIDER_ERROR_LINE = {
     "en": "{name} looks away. (Something went wrong on our side. Try again; no question was spent.)",
     "ru": "{name} отводит взгляд. (Что-то пошло не так. Попробуйте ещё раз; вопрос не потрачен.)",
+}
+# "Lie!": the stage note tells the suspect whether the evidence really nails the lie.
+CALLOUT_RIGHT = {
+    "en": "[The detective slams down evidence: {name}. {description} \"You lied to me: '{claim}'.\" "
+          "This evidence really proves that claim false.] React: you are caught on this point.",
+    "ru": "[Детектив бросает на стол улику: {name}. {description} «Вы мне солгали: '{claim}'.» "
+          "Эта улика действительно опровергает ваши слова.] Отреагируйте: на этом вас поймали.",
+}
+CALLOUT_WRONG = {
+    "en": "[The detective accuses you of lying and shows: {name}. {description}] "
+          "It proves nothing against you. Stay calm, a little smug.",
+    "ru": "[Детектив обвиняет вас во лжи и показывает: {name}. {description}] "
+          "Против вас это ничего не доказывает. Держитесь спокойно, даже чуть самодовольно.",
 }
 PRESENT_LINE = {
     "en": "[The detective shows you evidence: {name}. {description}] Explain this.",
@@ -88,11 +102,19 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
     the LLM fails nothing is saved and no question is spent."""
     state, case = _load(game_id)
     draft = state.model_copy(deep=True)
+    callout = None
     try:
         if kind == "ask":
             unlocked = game.ask(draft, case, suspect_id)
-        else:
+        elif kind == "present":
             unlocked = game.present(draft, case, suspect_id, evidence_id)
+        else:  # "callout": the stage note depends on whether the evidence nails a lie
+            callout = game.callout(draft, case, suspect_id, evidence_id)
+            unlocked = callout["unlocked"]
+            ev = game.text_evidence(case, evidence_id, draft.lang)
+            line = CALLOUT_RIGHT if callout["correct"] else CALLOUT_WRONG
+            player_message = line[draft.lang].format(name=ev["name"], description=ev["description"],
+                                                     claim=callout["lie_claim"])
     except RuleError as e:
         raise _rule_error(e)
 
@@ -134,6 +156,7 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
             "new_evidence": [],
             "new_leads": [],
             "error": "rate_limited" if rate_limited else "provider_error",
+            "callout": None,
             "game": game.public_view(case, state),
         }
 
@@ -162,6 +185,7 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
         "new_evidence": [game.text_evidence(case, e, draft.lang) for e in new_evidence],
         "new_leads": [game.lead_text(case, c, draft.lang) for c in new_clues],
         "error": None,
+        "callout": {"correct": callout["correct"]} if callout else None,
         "game": game.public_view(case, draft),
     }
 
@@ -231,6 +255,39 @@ def present(game_id: str, req: PresentRequest):
     ev = game.text_evidence(case, req.evidence_id, state.lang)
     message = PRESENT_LINE[state.lang].format(**ev)
     return _turn(game_id, req.suspect_id, "present", req.evidence_id, message, req.evidence_id)
+
+
+@app.post("/games/{game_id}/callout")
+def callout(game_id: str, req: CalloutRequest):
+    """ "Lie!": accuse the suspect of lying and back it with evidence (costs 1 question)."""
+    state, _ = _load(game_id)
+    if req.evidence_id not in state.evidence_found:
+        raise HTTPException(400, "You don't have that evidence")
+    return _turn(game_id, req.suspect_id, "callout", req.evidence_id, "", req.evidence_id)
+
+
+@app.post("/games/{game_id}/deduce")
+def deduce(game_id: str, req: DeduceRequest):
+    """Link two cards on the deduction board. Free: no question, no LLM."""
+    state, case = _load(game_id)
+    try:
+        r = game.deduce(state, case, req.a, req.b)
+    except RuleError as e:
+        raise _rule_error(e)
+    storage.save_game(state)
+    return r | {"game": game.public_view(case, state)}
+
+
+@app.post("/games/{game_id}/hint")
+def get_hint(game_id: str):
+    """The detective thinks aloud. Free (no LLM), but counted for the rank."""
+    state, case = _load(game_id)
+    try:
+        text = game.use_hint(state, case)
+    except RuleError as e:
+        raise _rule_error(e)
+    storage.save_game(state)
+    return {"text": text, "game": game.public_view(case, state)}
 
 
 @app.post("/games/{game_id}/inspect")

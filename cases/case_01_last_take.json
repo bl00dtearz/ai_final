@@ -147,7 +147,10 @@
         {
           "id": "L1",
           "claim": "I was home all night and never came back to the studio.",
-          "truth": "You were at the studio from 23:02 to 23:10 and argued with Vale."
+          "truth": "You were at the studio from 23:02 to 23:10 and argued with Vale.",
+          "disproved_by": [
+            "E1"
+          ]
         }
       ],
       "secrets": [
@@ -161,7 +164,8 @@
           },
           "reveals_evidence": [
             "E2"
-          ]
+          ],
+          "testimony": "Was at the studio 23:02-23:10 and argued with Vale. On the way out, heard a man's voice from the tape archive."
         }
       ],
       "nerves_start": 20,
@@ -211,7 +215,18 @@
         {
           "id": "L2",
           "claim": "I left the studio at 22:30.",
-          "truth": "You stayed in the tape archive room and left through the loading dock at 23:45."
+          "truth": "You stayed in the tape archive room and left through the loading dock at 23:45.",
+          "disproved_by": [
+            "E1"
+          ]
+        },
+        {
+          "id": "L5",
+          "claim": "\"Midnight Static\" is Victor's song. I only engineered the session.",
+          "truth": "You wrote \"Midnight Static\" in 1983; Vale stole it and released it under his name.",
+          "disproved_by": [
+            "E3"
+          ]
         }
       ],
       "secrets": [
@@ -222,7 +237,8 @@
             "evidence": [
               "E1"
             ]
-          }
+          },
+          "testimony": "Never signed out. Stayed in the tape archive \"to archive tapes\"."
         },
         {
           "id": "S3",
@@ -232,7 +248,8 @@
               "E2",
               "E3"
             ]
-          }
+          },
+          "testimony": "\"Midnight Static\" was his song. Vale stole it and was about to sell it."
         },
         {
           "id": "S6",
@@ -269,7 +286,16 @@
         "You were not in the building after 22:15. You do not know who killed Vale."
       ],
       "public_story": "I left at 22:15 to post contracts. I was nowhere near the studio after that.",
-      "lies": [],
+      "lies": [
+        {
+          "id": "L4",
+          "claim": "Victor's books are clean. Not a cent is missing.",
+          "truth": "You have been skimming Vale's royalties, and he had just found out.",
+          "disproved_by": [
+            "E4"
+          ]
+        }
+      ],
       "secrets": [
         {
           "id": "S4",
@@ -278,7 +304,8 @@
             "evidence": [
               "E4"
             ]
-          }
+          },
+          "testimony": "Skimmed Vale's royalties. Vale had just found out."
         }
       ],
       "nerves_start": 20,
@@ -330,7 +357,10 @@
         {
           "id": "L3",
           "claim": "I watched the monitors all night.",
-          "truth": "You slept from about 23:15 to 23:50."
+          "truth": "You slept from about 23:15 to 23:50.",
+          "disproved_by": [
+            "E5"
+          ]
         }
       ],
       "secrets": [
@@ -341,7 +371,8 @@
             "evidence": [
               "E5"
             ]
-          }
+          },
+          "testimony": "Was asleep 23:15-23:50. Saw Silas say goodbye at 22:30, but never saw him sign out."
         }
       ],
       "nerves_start": 25,
@@ -545,6 +576,34 @@
       "leads": {
         "C2": "Айви: Вейл что-то прятал в ящике стола. Обыщите его кабинет.",
         "C1": "Отто: магнитофон в аппаратной всё ещё писал. Осмотрите его."
+      },
+      "testimonies": {
+        "S1": "Была в студии с 23:02 до 23:10 и поссорилась с Вейлом. Уходя, слышала мужской голос из архива плёнок.",
+        "S2": "Так и не отметился на выходе. Остался в архиве плёнок, «чтобы разобрать записи».",
+        "S3": "«Midnight Static» была его песней. Вейл украл её и собирался продать.",
+        "S4": "Воровала гонорары Вейла. Вейл как раз об этом узнал.",
+        "S5": "Спал с 23:15 до 23:50. Видел, как Сайлас прощался в 22:30, но не видел, чтобы он отметился на выходе."
+      },
+      "deductions": {
+        "D1": "Сайлас так и не отметился на выходе, а последняя запись в архиве сделана им. Всю ночь он был за стеной от тела.",
+        "D2": "Демо записано в 1983-м, хит Вейла вышел в 1984-м. «Midnight Static» была песней S.C. раньше, чем стала песней Вейла.",
+        "D3": "Мужчина на плёнке говорит: «Это моя песня». Единственное другое имя на этой песне: S.C.",
+        "D4": "Пока Отто спал (23:15–23:50), любой мог уйти через погрузочную площадку, не отмечаясь.",
+        "D5": "Голос, который слышала Джуно, шёл из-за тонкой стены архива. Там кто-то прятался.",
+        "D6": "Айви подделывала книгу гонораров, и продажа в понедельник её бы раскрыла. Это мотив. Но мотив ещё не убийство."
+      },
+      "questions": [
+        "Где вы были между 23:00 и полуночью?",
+        "Какие у вас были отношения с Виктором Вейлом?",
+        "Кого вы видели в студии этой ночью?",
+        "Что вы знаете о «Midnight Static»?",
+        "Кому была выгодна смерть Вейла?"
+      ],
+      "epilogues": {
+        "solved": "Сайлас Крейн подписывает признание в 4:12 утра тем же аккуратным почерком, что и наклейка на демо-кассете. Через месяц суд возвращает «Midnight Static» её автору. Он слышит песню по радио в своей камере. Джуно Харт разрывает контракт. Айви Ларк обвиняют в мошенничестве. Отто Браск сохраняет работу и кофейник.",
+        "juno": "Джуно Харт арестовывают на ступенях участка, под камерами. Её пластинку снимают со всех полок Порт-Люмена. Через три недели звукорежиссёр тихо увольняется и уезжает из города. Магнитофон в Lumen Sound больше никто не включает.",
+        "ivy": "Айви Ларк предъявляют обвинение, мошенничество попадает на первые полосы. Обвинение в убийстве разваливается в суде за месяц. К тому времени настоящий убийца уже спрятал демо-кассету там, где её никто не найдёт.",
+        "otto": "Отто Браска, шестидесяти двух лет, обвиняют в убийстве, которое он проспал. Город рад, что ответ найден. Каждую ночь в 23:33 кто-то в Lumen Sound включает «Midnight Static» чуть громче, чем нужно."
       }
     }
   },
@@ -705,5 +764,74 @@
         }
       ]
     }
-  ]
+  ],
+  "deductions": [
+    {
+      "id": "D1",
+      "cards": [
+        "E1",
+        "tape_archive/log"
+      ],
+      "suspect_id": "silas",
+      "conclusion": "Silas never signed out, and the last archive entry is his. He spent the night next door to the body."
+    },
+    {
+      "id": "D2",
+      "cards": [
+        "E3",
+        "control_room/gold_record"
+      ],
+      "suspect_id": "silas",
+      "conclusion": "The demo is from 1983, Vale's hit from 1984. \"Midnight Static\" was S.C.'s song before it was Vale's."
+    },
+    {
+      "id": "D3",
+      "cards": [
+        "E2",
+        "E3"
+      ],
+      "suspect_id": "silas",
+      "conclusion": "The man on the tape says \"That's my song.\" The only other name on that song is S.C."
+    },
+    {
+      "id": "D4",
+      "cards": [
+        "E5",
+        "front_desk/dock"
+      ],
+      "suspect_id": "otto",
+      "conclusion": "While Otto slept (23:15-23:50), anyone could leave through the loading dock without signing out."
+    },
+    {
+      "id": "D5",
+      "cards": [
+        "S1",
+        "tape_archive/wall"
+      ],
+      "suspect_id": "silas",
+      "conclusion": "The voice Juno heard came through the thin archive wall. Someone was hiding in there."
+    },
+    {
+      "id": "D6",
+      "cards": [
+        "E4",
+        "vale_office/papers"
+      ],
+      "suspect_id": "ivy",
+      "conclusion": "Ivy cooked the books, and Monday's sale would have exposed her. A motive. But a motive is not a murder."
+    }
+  ],
+  "questions": [
+    "Where were you between 23:00 and midnight?",
+    "What was your relationship with Victor Vale?",
+    "Who did you see at the studio tonight?",
+    "What do you know about \"Midnight Static\"?",
+    "Who would want Vale dead?"
+  ],
+  "epilogues": {
+    "solved": "Silas Crane signs his confession at 4:12 a.m., in the same neat handwriting as the label on the demo. A month later a court gives \"Midnight Static\" back to its author. He hears it on the radio from his cell. Juno Hart walks out of her contract. Ivy Lark is charged with fraud. Otto Brask keeps his job, and a pot of coffee.",
+    "juno": "Juno Hart is arrested on the steps of the precinct, under the cameras. Her record is pulled from every shelf in Port Lumen. Three weeks later a sound engineer quietly hands in his notice and leaves the city. The tape machine at Lumen Sound is never switched on again.",
+    "ivy": "Ivy Lark is charged, and the fraud makes the front pages. The murder charge falls apart in court within a month. By then the man who really did it has buried the demo tape somewhere nobody will ever look.",
+    "otto": "Otto Brask, sixty-two, is charged with the murder he slept through. The city is happy to have an answer. Every night at 23:33 someone at Lumen Sound plays \"Midnight Static\" a little too loud."
+  }
 }

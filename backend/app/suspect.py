@@ -54,6 +54,11 @@ def build_system_prompt(sl: dict, admitting_now: bool = False, said_before: list
     player's message, not under ALREADY ADMITTED (otherwise the model says "as I already told you")."""
     others = _bullets([f"{o['name']}: {o['role']}" for o in sl["others"]])
     lies = _bullets([f"\"{claim}\"" for claim in sl["lies"]])
+    exposed = ""
+    if sl.get("exposed_lies"):
+        exposed = ("\nPROVEN FALSE (the detective proved these with evidence; do not repeat them. "
+                   "Squirm, change the subject or give a weaker version, but only admit what is under "
+                   "ALREADY ADMITTED):\n" + _bullets([f"\"{c}\"" for c in sl["exposed_lies"]]) + "\n")
     admitted = _bullets(sl["unlocked_secrets"])
     shown = _bullets([f"{e['name']}: {e['description']}" for e in sl["presented_evidence"]])
     memory = ""
@@ -92,7 +97,7 @@ How you talk: {sl['voice']}
 Your public story: {sl['public_story']}
 Lies you keep telling:
 {lies}
-
+{exposed}
 === ALREADY ADMITTED (in your earlier answers you were caught on these; you may say them openly) ===
 {admitted}
 
