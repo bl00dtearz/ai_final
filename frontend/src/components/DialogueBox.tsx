@@ -9,7 +9,7 @@ import styles from './DialogueBox.module.css'
 
 export interface DialogueLine {
   speaker: string
-  kind: 'suspect' | 'system'
+  kind: 'suspect' | 'system' | 'thought'
   text: string
   pitch: number
   /** what the player said/did just before this line (shown above the box) */
@@ -23,6 +23,8 @@ export function DialogueBox({
   placeholder,
   onSend,
   onTypingChange,
+  chips = [],
+  onLie,
   t,
 }: {
   line: DialogueLine | null
@@ -31,6 +33,10 @@ export function DialogueBox({
   placeholder: string
   onSend: (text: string) => void
   onTypingChange?: (typing: boolean) => void
+  /** quick questions: one click asks them */
+  chips?: string[]
+  /** "Lie!" on the suspect's last line */
+  onLie?: () => void
   t: Strings
 }) {
   const text = busy ? '' : (line?.text ?? '')
@@ -89,8 +95,31 @@ export function DialogueBox({
         )}
       </AnimatePresence>
 
+      {chips.length > 0 && !busy && canAsk && !draft && (
+        <div className={styles.chips}>
+          {chips.map((c) => (
+            <button key={c} className={styles.chip} onClick={() => onSend(c)} type="button">
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className={styles.box} data-kind={line?.kind ?? 'suspect'} onClick={() => typing && skip()}>
         {line && <div className={styles.namePlate}>{line.speaker}</div>}
+        {onLie && line?.kind === 'suspect' && !busy && canAsk && (
+          <button
+            type="button"
+            className={styles.lie}
+            onClick={(e) => {
+              e.stopPropagation()
+              onLie()
+            }}
+            title="X"
+          >
+            {t.lie}
+          </button>
+        )}
 
         <p className={styles.text} aria-live="polite">
           {busy ? (
@@ -128,6 +157,9 @@ export function DialogueBox({
           <span>{t.sendHint}</span>
           <span>{t.skipHint}</span>
           <span>E: {t.evidence}</span>
+          <span>X: {t.lie}</span>
+          <span>B: {t.board}</span>
+          <span>T: {t.think}</span>
         </div>
       </div>
     </div>

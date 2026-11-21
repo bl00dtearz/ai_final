@@ -1,14 +1,26 @@
 // Scene router: title → city map → case file → interrogation (+ places) → accusation
 // → verdict → back to the map, where newly opened incidents are marked.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, ApiError, type AccusationResult, type GameView, type Lang } from './api'
 import { music } from './audio/music'
+import { setAmbience } from './audio/sound'
 import { Accusation } from './scenes/Accusation'
 import { CityMap } from './scenes/CityMap'
 import { Interrogation } from './scenes/Interrogation'
 import { Title } from './scenes/Title'
 
 type Scene = 'title' | 'map' | 'intro' | 'game' | 'accusation'
+
+const LAST_GAME = 'alibi.lastGame'
+
+function remember(id: string | null) {
+  try {
+    if (id) localStorage.setItem(LAST_GAME, id)
+    else localStorage.removeItem(LAST_GAME)
+  } catch {
+    /* ignore */
+  }
+}
 
 function savedLang(): Lang {
   try {
@@ -28,6 +40,33 @@ export default function App() {
   // map statuses before the current case, to highlight what the case opened
   const [before, setBefore] = useState<Record<string, string> | null>(null)
   const [previous, setPrevious] = useState<Record<string, string> | null>(null)
+  // an unfinished case from an earlier visit ("Continue the case")
+  const [resumable, setResumable] = useState<GameView | null>(null)
+
+  useEffect(() => {
+    let id: string | null = null
+    try {
+      id = localStorage.getItem(LAST_GAME)
+    } catch {
+      /* ignore */
+    }
+    if (!id) return
+    api.getGame(id).then(
+      (g) => (g.accusation ? remember(null) : setResumable(g)),
+      () => remember(null),
+    )
+  }, [])
+
+  function continueCase() {
+    if (!resumable) return
+    music.start()
+    music.play('calm')
+    chooseLang(resumable.lang)
+    setGame(resumable)
+    setResult(null)
+    setResumable(null)
+    setScene('game')
+  }
 
   function chooseLang(l: Lang) {
     setLang(l)
@@ -41,6 +80,7 @@ export default function App() {
   function enterCity() {
     music.start()       // browsers allow audio only after a click
     music.play('calm')
+    setAmbience('street')
     setScene('map')
   }
 
@@ -50,7 +90,10 @@ export default function App() {
     try {
       const map = await api.campaign(lang)
       setBefore(Object.fromEntries(map.incidents.map((i) => [i.id, i.status])))
-      setGame(await api.newGame(lang, caseId))
+      const g = await api.newGame(lang, caseId)
+      remember(g.game_id)
+      setResumable(null)
+      setGame(g)
       setResult(null)
       setScene('intro')
     } catch (e) {
@@ -64,7 +107,9 @@ export default function App() {
     setPrevious(before)
     setGame(null)
     setResult(null)
+    remember(null)
     music.play('calm')
+    setAmbience('street')
     setScene('map')
   }
 
@@ -74,7 +119,16 @@ export default function App() {
 
   if (scene === 'title' || !game) {
     return (
-      <Title lang={lang} onLang={chooseLang} game={null} busy={busy} error={error} onOpen={enterCity} onBegin={() => {}} />
+      <Title
+        lang={lang}
+        onLang={chooseLang}
+        game={null}
+        busy={busy}
+        error={error}
+        onOpen={enterCity}
+        onBegin={() => {}}
+        onContinue={resumable ? continueCase : undefined}
+      />
     )
   }
 
@@ -86,7 +140,16 @@ export default function App() {
 
   if (scene === 'accusation') {
     return (
-      <Accusation game={game} result={result} onBack={() => setScene('game')} onDone={setResult} onRestart={backToMap} />
+      <Accusation
+        game={game}
+        result={result}
+        onBack={() => setScene('game')}
+        onDone={(r) => {
+          remember(null)
+          setResult(r)
+        }}
+        onRestart={backToMap}
+      />
     )
   }
 

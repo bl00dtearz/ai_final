@@ -3,6 +3,7 @@
 // frontend/public/audio/. If a file is missing, an original synth pad made with
 // Web Audio plays instead, so the game is never silent and needs no third-party music.
 import { Howl, Howler } from 'howler'
+import { getSettings, onSettings } from '../settings'
 import { isMuted, onMuteChange } from './sound'
 
 export type Slot = 'calm' | 'tension' | 'reveal'
@@ -31,8 +32,9 @@ class SynthPad {
   constructor() {
     this.ctx = new AudioContext()
     this.out = this.ctx.createGain()
-    this.out.gain.value = isMuted() ? 0 : 1
+    this.out.gain.value = isMuted() ? 0 : getSettings().music
     this.out.connect(this.ctx.destination)
+    onSettings((s) => this.out.gain.setTargetAtTime(isMuted() ? 0 : s.music, this.ctx.currentTime, 0.1))
     for (const slot of SLOTS) this.voices.set(slot, this.makeVoice(CHORDS[slot], slot === 'tension'))
   }
 
@@ -78,7 +80,7 @@ class SynthPad {
   }
 
   mute(m: boolean) {
-    this.out.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, 0.1)
+    this.out.gain.setTargetAtTime(m ? 0 : getSettings().music, this.ctx.currentTime, 0.1)
   }
 }
 
@@ -96,6 +98,8 @@ class Music {
     if (this.started) return
     this.started = true
     Howler.mute(isMuted())
+    Howler.volume(getSettings().music)
+    onSettings((s) => Howler.volume(s.music))
     onMuteChange((m) => {
       Howler.mute(m)
       this.synth?.mute(m)

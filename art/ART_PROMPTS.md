@@ -6,7 +6,7 @@ New direction (replaces the neon look): **graphic-novel noir**, Port Lumen in 19
 
 Done and in the game: 16 character sprites, the victim's portrait, 4 of 5 places (interrogation room, control room, Vale's office, tape archive), the title screen (the precinct lobby) and 5 evidence photos. The city map is drawn in code as a paper map on a cork board.
 
-**Still needed:** the **Front Desk** of the studio (see the corrected prompt below). The first try came out as a police station lobby, which is now the title screen. Until the new picture arrives, the game shows the old SVG scene toned down to the noir palette.
+**Still needed:** the **Front Desk** of the studio (the "monitor room", see the corrected prompt below) and the **main menu** picture (section 3). The first try came out as a police station lobby, which is now the title screen. Until the new picture arrives, the game shows the old SVG scene toned down to the noir palette.
 
 Raw images are processed by `art/process_art.py`. It cuts the emotion sheets, resizes the pictures and adds the chalk outline to the crime scene.
 
@@ -122,10 +122,20 @@ Must show: **four CRT monitors**, **a coffee cup on a saucer**, **the loading do
 [style block], top-down view of a detective's cork evidence board covering a hand-drawn paper street map of a fictional rainy coastal city, harbor and piers on the bottom, pinned photographs, newspaper clippings, index cards and blank sticky notes, red string connecting pins, a coffee ring, desk lamp light from the top left, leave empty space on the right third, no readable text, 16:9
 ```
 
-### title: title screen
+### menu: main menu background (black and white with one red accent)
+References from the author: an ink-and-wash street with a lone figure walking away, and a black-and-white night city with a single red dress. The game shows this picture in black and white; the logo and the main button are red. Keep the centre and the top third calm and dark: the logo and the menu sit there. **Two variants, pick one:**
+
+A, street (like the first reference):
 ```
-[style block], a lonely detective in a trench coat and fedora seen from behind, standing under a street lamp on a wet street at night, rain, a 1980s city skyline over a dark harbor, fog, light reflections on the asphalt, lots of empty dark space at the top for the game title, 16:9
+black and white ink wash illustration, graphic novel noir, extreme contrast, heavy black shadows, splattered ink edges, a lone detective in a long trench coat and fedora walking away from the viewer down the middle of a wet empty street at night, 1987, tall old brick buildings on both sides, fire escapes, one street lamp, rain, light reflecting on the wet asphalt, fog at the far end of the street, the only colour in the whole image is one small red element: a red umbrella of a distant passer-by, empty dark sky in the upper third, no text, no logos, 16:9, 2560x1440
 ```
+
+B, balcony (like the second reference):
+```
+black and white graphic novel noir, Sin City style high contrast, night, view from behind of a woman with short hair in a long red evening dress standing at the railing of a rooftop terrace, looking down at a rainy 1980s harbor city full of lit windows, wet stone tiles reflecting the lights, wrought-iron railing, the red dress is the only colour in the image, the figure small and off-centre to the right, large calm dark area in the upper half, no text, no logos, 16:9, 2560x1440
+```
+
+Path: `frontend/public/assets/ui/menu.jpg`. Until it exists, the menu uses the precinct lobby (`ui/title.jpg`) shown in black and white.
 
 ## 4. (Optional) Evidence items: 5 images
 

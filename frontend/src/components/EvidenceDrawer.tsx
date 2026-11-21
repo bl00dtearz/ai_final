@@ -50,8 +50,11 @@ export function EvidenceDrawer({
   newIds,
   onPresent,
   onClose,
+  mode = 'present',
   t,
 }: {
+  /** 'callout': the player is proving a lie with the picked item */
+  mode?: 'present' | 'callout'
   open: boolean
   items: Evidence[]
   leads?: string[]
@@ -83,11 +86,11 @@ export function EvidenceDrawer({
             exit={reduce ? { opacity: 0 } : { x: '105%', rotate: 2 }}
             transition={{ type: 'spring', stiffness: 260, damping: 30 }}
           >
-            <div className={styles.tab}>{t.evidenceTitle}</div>
+            <div className={styles.tab} data-mode={mode}>{mode === 'callout' ? t.lieTitle : t.evidenceTitle}</div>
             <button className={styles.close} onClick={onClose} aria-label={t.close}>
               ✕
             </button>
-            <p className={styles.tip}>{t.evidenceTip}</p>
+            <p className={styles.tip}>{mode === 'callout' ? t.lieTip(suspectName) : t.evidenceTip}</p>
             {leads.length > 0 && (
               <div className={styles.leads}>
                 <b>{t.leads}</b>
@@ -119,7 +122,7 @@ export function EvidenceDrawer({
                       </span>
                       <span className={styles.name}>{ev.name}</span>
                       <span className={styles.desc}>{ev.description}</span>
-                      <span className={styles.present}>{t.presentTo(suspectName)} →</span>
+                      <span className={styles.present}>{mode === 'callout' ? `${t.lie} →` : `${t.presentTo(suspectName)} →`}</span>
                     </span>
                   </button>
                 </motion.li>

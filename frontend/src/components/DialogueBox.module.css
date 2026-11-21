@@ -161,3 +161,66 @@
   text-transform: uppercase;
   letter-spacing: 1px;
 }
+
+/* the detective's own thoughts (hints) */
+.box[data-kind='thought'] {
+  border-top-color: var(--ink-dim);
+}
+
+.box[data-kind='thought'] .text {
+  font-style: italic;
+  color: var(--ink-dim);
+}
+
+.box[data-kind='thought'] .namePlate {
+  color: var(--night);
+  background: var(--ink-dim);
+}
+
+/* quick questions above the box */
+.chips {
+  max-width: calc(100% - 40px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 30px 8px;
+}
+
+.chip {
+  padding: 5px 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+  background: rgba(14, 12, 11, 0.82);
+  border: 1px solid rgba(232, 217, 184, 0.3);
+  border-radius: 14px;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.chip:hover {
+  color: var(--paper);
+  border-color: var(--accent);
+}
+
+/* "Lie!" stamp-button on the suspect's line */
+.lie {
+  position: absolute;
+  top: -20px;
+  right: 26px;
+  padding: 4px 18px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: #7d1f1f;
+  border: 2px solid #c23b3b;
+  transform: rotate(-3deg);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+  transition: transform 0.12s, filter 0.12s;
+}
+
+.lie:hover {
+  transform: rotate(-3deg) scale(1.08);
+  filter: brightness(1.15);
+}

@@ -1,12 +1,17 @@
 // Main screen: the suspect large on the left in the interrogation room, VN dialogue box
 // at the bottom, suspect switcher and tape counter on top, evidence folder, places and the
-// log on the right. Big moments: contradiction (shake + banner) and a suspect breaking.
+// log on the right. Big moments: contradiction (shake + banner), a caught lie (stamp) and a
+// suspect breaking. Tools: evidence (E), Lie! (X), places (M), board (B), think (T), log (L).
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'framer-motion'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError, type Contradiction, type GameView, type Turn, type TurnResponse } from '../api'
 import { music, slotForNerves } from '../audio/music'
-import { cue, glitch, hit } from '../audio/sound'
+import { cue, ding, glitch, hit, paper, setAmbience } from '../audio/sound'
 import { ContradictionAlert } from '../components/ContradictionAlert'
+import { DeductionBoard } from '../components/DeductionBoard'
+import { LieStamp } from '../components/LieStamp'
+import { SettingsPanel } from '../components/SettingsPanel'
+import { Tutorial, tutorialDone } from '../components/Tutorial'
 import { DialogueBox, type DialogueLine } from '../components/DialogueBox'
 import { DialogueLog } from '../components/DialogueLog'
 import { EvidenceDrawer } from '../components/EvidenceDrawer'
@@ -42,6 +47,14 @@ export function Interrogation({
   const [newIds, setNewIds] = useState<string[]>([])
   const [contradiction, setContradiction] = useState<Contradiction | null>(null)
   const [breaking, setBreaking] = useState(false)
+  const [drawerMode, setDrawerMode] = useState<'present' | 'callout'>('present')
+  const [boardOpen, setBoardOpen] = useState(false)
+  const [lieResult, setLieResult] = useState<boolean | null>(null)
+  // a contradiction that arrives with a "Lie!" waits until the stamp is gone
+  const [queued, setQueued] = useState<Contradiction | null>(null)
+  const [tutorial, setTutorial] = useState(() => !tutorialDone())
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [idle, setIdle] = useState(0) // moves in a row without progress: nudges the "Think" button
   const toastTimer = useRef<number>(0)
 
   const suspect = game.suspects.find((s) => s.id === current)!
@@ -54,6 +67,17 @@ export function Interrogation({
     text: suspect.role,
     pitch: suspect.voice_blip_pitch,
   }
+
+  const overlay = Boolean(place || contradiction || boardOpen || lieResult !== null || tutorial || settingsOpen)
+
+  // quick questions: first "tell me about" the newest evidence, then the case's questions not asked yet
+  const chips = useMemo(() => {
+    const asked = new Set(turns.filter((x) => x.suspect_id === current).map((x) => x.player_text))
+    const fresh = game.evidence_found.filter((e) => newIds.includes(e.id)).slice(-1).map((e) => t.tellMeAbout(e.name))
+    return [...fresh, ...game.questions.filter((q) => !asked.has(q))].slice(0, 4)
+  }, [turns, current, game.evidence_found, game.questions, newIds, t])
+
+  useEffect(() => setAmbience('room'), [])
 
   // the log survives a page reload: load what was already said in this game
   useEffect(() => {
@@ -76,6 +100,18 @@ export function Interrogation({
   function handleTurn(r: TurnResponse, prompt: string, turn: Omit<Turn, 'reply' | 'claims' | 'extra'>) {
     const before = suspect.emotion
     onGame(r.game)
+    const progress = r.new_evidence.length + r.new_leads.length + r.unlocked.length > 0 || !!r.contradiction || !!r.callout?.correct
+    if (!r.error) setIdle((n) => (progress ? 0 : n + 1))
+    if (r.callout) {
+      setLieResult(r.callout.correct)
+      if (r.callout.correct) {
+        hit()
+        ding()
+        if (!reduce) void shake.start({ x: [0, -18, 14, -10, 6, 0], transition: { duration: 0.25 } })
+      } else {
+        paper()
+      }
+    }
     setLine(current, {
       speaker: suspect.name,
       kind: r.error ? 'system' : 'suspect',
@@ -93,7 +129,9 @@ export function Interrogation({
       cue('found')
       showToast('lead', r.new_leads.join(' '))
     }
-    if (r.contradiction) {
+    if (r.contradiction && r.callout) {
+      setQueued(r.contradiction)
+    } else if (r.contradiction) {
       hit()
       setContradiction(r.contradiction)
       if (!reduce) void shake.start({ x: [0, -14, 12, -8, 6, 0], transition: { duration: 0.2 } })
@@ -144,10 +182,52 @@ export function Interrogation({
     }
   }
 
-  // Keyboard: E evidence, L log, M places (not while typing in the input); Esc closes.
+  async function callout(evidenceId: string) {
+    const ev = game.evidence_found.find((x) => x.id === evidenceId)
+    const prompt = t.calledOut(ev?.name ?? evidenceId)
+    setDrawer(false)
+    setDrawerMode('present')
+    setBusy(true)
+    try {
+      handleTurn(await api.callout(game.game_id, current, evidenceId), prompt, {
+        suspect_id: current,
+        kind: 'callout',
+        player_text: evidenceId,
+      })
+    } catch (e) {
+      handleError(e, prompt)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function think() {
+    if (busy) return
+    setBusy(true)
+    try {
+      const r = await api.hint(game.game_id)
+      onGame(r.game)
+      setIdle(0)
+      setLine(current, { speaker: t.detective, kind: 'thought', text: r.text, pitch: 1 })
+    } catch (e) {
+      handleError(e, '')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function openEvidence(mode: 'present' | 'callout') {
+    setLogOpen(false)
+    setDrawerMode(mode)
+    setDrawer(true)
+  }
+
+  const canLie = canAsk && line.kind === 'suspect' && !busy
+
+  // Keyboard: E evidence, X lie, B board, T think, L log, M places (not while typing); Esc closes.
   const onKey = useCallback(
     (e: KeyboardEvent) => {
-      if (place || contradiction) return
+      if (overlay) return
       const inInput = (e.target as HTMLElement)?.tagName === 'INPUT'
       if (e.key === 'Escape') {
         setDrawer(false)
@@ -158,7 +238,18 @@ export function Interrogation({
       if (k === 'e' || k === 'у') {
         e.preventDefault()
         setLogOpen(false)
+        setDrawerMode('present')
         setDrawer((d) => !d)
+      } else if ((k === 'x' || k === 'ч') && canLie) {
+        e.preventDefault()
+        openEvidence('callout')
+      } else if (k === 'b' || k === 'и') {
+        e.preventDefault()
+        setDrawer(false)
+        setBoardOpen(true)
+      } else if ((k === 't' || k === 'е') && !busy && !game.accusation) {
+        e.preventDefault()
+        void think()
       } else if (k === 'l' || k === 'д') {
         e.preventDefault()
         setDrawer(false)
@@ -168,7 +259,8 @@ export function Interrogation({
         setPlace(scenes[0].id)
       }
     },
-    [place, contradiction, scenes],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [overlay, scenes, canLie, busy, game.accusation],
   )
   useEffect(() => {
     window.addEventListener('keydown', onKey)
@@ -183,6 +275,9 @@ export function Interrogation({
         <SuspectSwitcher suspects={game.suspects} current={current} onSelect={setCurrent} disabled={busy} t={t} />
         <div className={styles.topRight}>
           <TapeCounter left={game.questions_left} max={game.max_questions} t={t} />
+          <button className={styles.gear} onClick={() => setSettingsOpen(true)} aria-label={t.settings} title={t.settings}>
+            ⚙
+          </button>
           <MuteToggle t={t} />
         </div>
       </header>
@@ -217,13 +312,23 @@ export function Interrogation({
       </motion.div>
 
       <div className={styles.sideButtons} data-shift={logOpen}>
-        <button className={styles.evidenceBtn} onClick={() => { setLogOpen(false); setDrawer(true) }} disabled={busy}>
+        <button className={styles.evidenceBtn} onClick={() => openEvidence('present')} disabled={busy}>
           <span className={styles.key}>E</span> {t.evidence}
           {newIds.length > 0 && <span className={styles.dot} />}
         </button>
         <button className={styles.placesBtn} onClick={() => setPlace(scenes[0]?.id ?? null)} disabled={busy || !scenes.length}>
           <span className={styles.key}>M</span> {t.places}
           {placesToCheck && <span className={styles.dot} />}
+        </button>
+        <button className={styles.boardBtn} onClick={() => { setDrawer(false); setBoardOpen(true) }} disabled={busy}>
+          <span className={styles.key}>B</span> {t.board}
+          <span className={styles.counter}>
+            {game.board.links.length}/{game.board.total}
+          </span>
+        </button>
+        <button className={styles.thinkBtn} onClick={think} disabled={busy || !!game.accusation} data-nudge={idle >= 4}>
+          <span className={styles.key}>T</span> {t.think}
+          {idle >= 4 && <span className={styles.dot} />}
         </button>
         <button className={styles.logBtn} onClick={() => { setDrawer(false); setLogOpen((o) => !o) }} data-on={logOpen}>
           <span className={styles.key}>L</span> {t.log}
@@ -252,10 +357,12 @@ export function Interrogation({
         <DialogueBox
           line={line}
           busy={busy}
-          canAsk={canAsk && !place && !contradiction}
+          canAsk={canAsk && !overlay}
           placeholder={t.askPlaceholder(suspect.name)}
           onSend={ask}
           onTypingChange={setTyping}
+          chips={chips}
+          onLie={canLie ? () => openEvidence('callout') : undefined}
           t={t}
         />
       </div>
@@ -277,10 +384,46 @@ export function Interrogation({
         suspectName={suspect.name}
         disabled={busy || !canAsk}
         newIds={newIds}
-        onPresent={present}
-        onClose={() => setDrawer(false)}
+        onPresent={drawerMode === 'callout' ? callout : present}
+        onClose={() => {
+          setDrawer(false)
+          setDrawerMode('present')
+        }}
+        mode={drawerMode}
         t={t}
       />
+
+      <DeductionBoard
+        open={boardOpen}
+        game={game}
+        onGame={onGame}
+        onPressure={(sid, conclusion) => {
+          setLine(sid, { speaker: t.detective, kind: 'thought', text: conclusion, pitch: 1 })
+        }}
+        onClose={() => setBoardOpen(false)}
+        t={t}
+      />
+
+      <AnimatePresence>
+        {lieResult !== null && (
+          <LieStamp
+            correct={lieResult}
+            onDone={() => {
+              setLieResult(null)
+              if (queued) {
+                hit()
+                setContradiction(queued)
+                setQueued(null)
+              }
+            }}
+            t={t}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>{tutorial && <Tutorial onClose={() => setTutorial(false)} t={t} />}</AnimatePresence>
+      <AnimatePresence>{settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} t={t} />}</AnimatePresence>
+      {idle >= 4 && !overlay && !busy && <div className={styles.nudge}>{t.stuckNudge}</div>}
 
       <AnimatePresence>
         {contradiction && <ContradictionAlert c={contradiction} onDone={() => setContradiction(null)} t={t} />}

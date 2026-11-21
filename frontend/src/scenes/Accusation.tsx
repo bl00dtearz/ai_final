@@ -190,6 +190,20 @@ function Verdict({ result, game, onRestart }: { result: AccusationResult; game: 
         {result.correct ? t.verdictRight : t.verdictWrong}
       </motion.div>
 
+      {result.rank && (
+        <motion.div
+          className={styles.rank}
+          data-rank={result.rank}
+          initial={reduce ? { opacity: 0 } : { scale: 3, rotate: 20, opacity: 0 }}
+          animate={reduce ? { opacity: 1 } : { scale: 1, rotate: 8, opacity: 1 }}
+          transition={{ delay: 0.6, type: 'spring', stiffness: 420, damping: 20 }}
+          aria-label={`${t.rank}: ${result.rank}`}
+        >
+          <small>{t.rank}</small>
+          <b>{result.rank}</b>
+        </motion.div>
+      )}
+
       <div className={styles.scoreRow}>
         <span className={styles.score}>
           {t.score} <b>{result.score}</b>/100
@@ -211,6 +225,22 @@ function Verdict({ result, game, onRestart }: { result: AccusationResult; game: 
             <SuspectFace id={rv.culprit.id} emotion="broken" />
           </div>
           <div className={styles.culpritName}>{rv.culprit.name}</div>
+          {result.stats && (
+            <dl className={styles.stats}>
+              <dt>{t.statQuestions}</dt>
+              <dd>{result.stats.questions_used}</dd>
+              <dt>{t.statLies}</dt>
+              <dd>{result.stats.lies_exposed}</dd>
+              <dt>{t.statDeductions}</dt>
+              <dd>
+                {result.stats.deductions}/{result.stats.deductions_total}
+              </dd>
+              <dt>{t.statWrong}</dt>
+              <dd>{result.stats.wrong_links}</dd>
+              <dt>{t.statHints}</dt>
+              <dd>{result.stats.hints_used}</dd>
+            </dl>
+          )}
         </div>
 
         <div className={styles.tape}>
@@ -244,6 +274,17 @@ function Verdict({ result, game, onRestart }: { result: AccusationResult; game: 
               >
                 {rv.summary}
               </motion.p>
+              {result.epilogue && (
+                <motion.div
+                  className={styles.epilogue}
+                  initial={reduce ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: rv.timeline.length * 0.18 + 0.35 }}
+                >
+                  <h4>{t.epilogue}</h4>
+                  <p>{result.epilogue}</p>
+                </motion.div>
+              )}
               <motion.button
                 className={styles.confirm}
                 onClick={onRestart}

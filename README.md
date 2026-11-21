@@ -55,10 +55,13 @@ Two terminals, from the repo root:
 2. Read the case file and start the interrogation. Talk to the four suspects in free text. You have **20 questions**; presenting evidence costs one; inspecting places is free.
 3. **Evidence** comes three ways: you start with two documents; a cornered suspect admits more and points to new evidence; and some people let things slip in conversation, which gives you a *lead* to a place. Open **Places** (M) and inspect the markers there.
 4. Watch for **CONTRADICTION!**: when a suspect's new words conflict with what they or someone else said earlier.
-5. Press **Accuse** and name the culprit, the motive and the key evidence. The truth is played back like a rewinding tape.
-6. Back on the map, new incidents open depending on **how** you finished (right or wrong, fast or slow, what you found). They are teasers for future cases.
+5. **Lie!** (X): when a story doesn't match your evidence, call it out and pick the evidence that proves it. Right: the lie is exposed and the suspect cracks. Wrong: the suspect relaxes. Either way it costs a question.
+6. **Board** (B): evidence, places you inspected and admitted testimonies are pinned as cards. Link two cards that belong together; a right link is a conclusion and puts pressure on a suspect, a wrong one is noted. Free.
+7. **Think** (T): the detective thinks aloud and suggests the next step. Free, but it lowers the rank. Quick questions above the dialogue box ask common questions in one click.
+8. Press **Accuse** and name the culprit, the motive and the key evidence. The truth is played back like a rewinding tape; then your **detective rank** (S to D, from the score, exposed lies, conclusions, hints and wrong links) and an **epilogue** for how the case ended.
+9. Back on the map, new incidents open depending on **how** you finished (right or wrong, fast or slow, what you found). They are teasers for future cases.
 
-Keys: **Enter** ask, **Space** skip the text animation, **E** evidence, **M** places, **L** log, **Esc** close.
+Keys: **Enter** ask, **Space** skip the text animation, **E** evidence, **X** lie, **B** board, **T** think, **M** places, **L** log, **Esc** close. The gear opens the settings (text speed, music, effects, rain). An unfinished case can be continued from the main menu. A short guide appears the first time.
 
 ## Architecture
 
@@ -96,7 +99,7 @@ Backend: FastAPI, Uvicorn, Pydantic v2, python-dotenv, openai (Python SDK, used 
 
 Frontend: React, React DOM, TypeScript, Vite, @vitejs/plugin-react, Framer Motion (animation), Howler.js (music).
 
-Art tools: Pillow (only in the one-off `art/process_art.py`, not needed to run the game).
+Art tools (offline, only to prepare the pictures, not needed to run the game): Pillow (`art/process_art.py`), rembg with the isnet-anime model (cutting the characters out), onnxruntime with Real-ESRGAN x4plus weights (upscaling the location paintings).
 
 Fonts (Google Fonts): Oswald, IBM Plex Mono, PT Serif, Inter.
 

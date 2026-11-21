@@ -188,3 +188,8 @@ li:nth-child(even) .photo {
   text-transform: uppercase;
   color: var(--evidence);
 }
+
+.tab[data-mode='callout'] {
+  color: var(--paper);
+  background: #7d1f1f;
+}

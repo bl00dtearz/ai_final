@@ -30,8 +30,8 @@
   font-size: clamp(90px, 16vw, 200px);
   font-weight: 700;
   line-height: 1;
-  color: var(--paper);
-  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.6), 0 12px 40px rgba(0, 0, 0, 0.9);
+  color: #c62a2a;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.7), 0 14px 50px rgba(0, 0, 0, 0.95);
 }
 
 /* blood-red offset copy that slips sideways now and then, like a bad print */
@@ -39,7 +39,7 @@
   content: attr(data-text);
   position: absolute;
   inset: 0;
-  color: var(--danger);
+  color: var(--paper);
   text-shadow: none;
   opacity: 0;
   z-index: -1;
@@ -217,4 +217,54 @@
   font-size: 16px;
   line-height: 1.7;
   color: var(--paper-ink);
+}
+
+/* black-and-white city, one red accent: the logo and the main button */
+.bw img {
+  filter: grayscale(1) contrast(1.35) brightness(0.62);
+}
+
+.corner {
+  display: flex;
+  gap: 10px;
+}
+
+.gear {
+  width: 38px;
+  height: 38px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--ink);
+  background: rgba(14, 12, 11, 0.8);
+  border: 1px solid var(--ink-faint);
+  border-radius: 50%;
+}
+
+.secondary {
+  padding: 10px 34px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: rgba(14, 12, 11, 0.75);
+  border: 1px solid rgba(232, 217, 184, 0.5);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--paper);
+}
+
+.textBtn {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  background: none;
+  border: none;
+}
+
+.textBtn:hover {
+  color: var(--paper);
 }

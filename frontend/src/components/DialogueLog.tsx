@@ -59,13 +59,13 @@ export function DialogueLog({
           <ol className={styles.list} ref={listRef}>
             {shown.length === 0 && <li className={styles.empty}>{t.logEmpty}</li>}
             {shown.map((turn, i) => {
-              const ev = turn.kind === 'present' ? evidence.find((e) => e.id === turn.player_text) : undefined
+              const ev = turn.kind !== 'ask' ? evidence.find((e) => e.id === turn.player_text) : undefined
               const c = turn.extra?.contradiction
               return (
                 <li key={i} className={styles.turn} data-caught={!!c}>
                   <div className={styles.who}>{name(turn.suspect_id)}</div>
                   <p className={styles.player}>
-                    <b>{t.you}:</b> {ev ? t.presented(ev.name) : turn.player_text}
+                    <b>{t.you}:</b> {ev ? (turn.kind === 'callout' ? t.calledOut(ev.name) : t.presented(ev.name)) : turn.player_text}
                   </p>
                   <p className={styles.reply}>{turn.reply}</p>
                   {c && (
