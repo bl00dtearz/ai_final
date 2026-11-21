@@ -2,7 +2,7 @@
 // Pick two cards that belong together; the server checks the link against the case file.
 // A right link stays as red string with its conclusion; a wrong one is refused (and counted).
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError, type BoardCard, type GameView } from '../api'
 import { ding, paper } from '../audio/sound'
 import type { Strings } from '../i18n'
@@ -48,6 +48,34 @@ export function DeductionBoard({
   const [busy, setBusy] = useState(false)
   const [refused, setRefused] = useState<[string, string] | null>(null)
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null)
+  // real pin positions (in % of the board area), measured after layout
+  const areaRef = useRef<HTMLDivElement>(null)
+  const [pins, setPins] = useState<Record<string, { x: number; y: number }>>({})
+  useLayoutEffect(() => {
+    if (!open) return
+    const measure = () => {
+      const area = areaRef.current
+      if (!area) return
+      const box = area.getBoundingClientRect()
+      const out: Record<string, { x: number; y: number }> = {}
+      area.querySelectorAll<HTMLElement>('[data-card]').forEach((el) => {
+        const pin = el.querySelector<HTMLElement>('[data-pin]')?.getBoundingClientRect()
+        if (pin && box.width && box.height) {
+          out[el.dataset.card!] = {
+            x: ((pin.left + pin.width / 2 - box.left) / box.width) * 100,
+            y: ((pin.top + pin.height / 2 - box.top) / box.height) * 100,
+          }
+        }
+      })
+      setPins(out)
+    }
+    const id = window.setTimeout(measure, 450) // after the cards' entry animation
+    window.addEventListener('resize', measure)
+    return () => {
+      window.clearTimeout(id)
+      window.removeEventListener('resize', measure)
+    }
+  }, [open, cards.length])
 
   useEffect(() => {
     if (!open) {
@@ -106,6 +134,7 @@ export function DeductionBoard({
   }
 
   const pin = (id: string) => {
+    if (pins[id]) return pins[id]
     const p = pos[index[id]]
     return p ? { x: p.x, y: p.y - 9 } : null
   }
@@ -130,7 +159,7 @@ export function DeductionBoard({
             </button>
           </header>
 
-          <div className={styles.area}>
+          <div className={styles.area} ref={areaRef}>
             {cards.length === 0 && <p className={styles.empty}>{t.boardEmpty}</p>}
 
             <svg className={styles.strings} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -147,9 +176,10 @@ export function DeductionBoard({
                     stroke="#a32424"
                     strokeWidth="2.4"
                     vectorEffect="non-scaling-stroke"
-                    initial={reduce ? false : { pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ duration: 0.6 }}
+                    // fade in: pathLength would turn into dashes with non-scaling-stroke
+                    initial={reduce ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.5 }}
                   />
                 )
               })}
@@ -163,6 +193,7 @@ export function DeductionBoard({
                 <motion.button
                   key={c.id}
                   className={styles.card}
+                  data-card={c.id}
                   data-kind={c.kind}
                   data-picked={picked === c.id}
                   data-linked={linked}
@@ -174,7 +205,7 @@ export function DeductionBoard({
                   disabled={busy}
                   title={c.text}
                 >
-                  <span className={styles.pin} />
+                  <span className={styles.pin} data-pin />
                   {c.kind === 'evidence' && (
                     <img className={styles.photo} src={`/assets/evidence/${c.id}.jpg`} alt="" draggable={false} />
                   )}
