@@ -57,6 +57,7 @@ class GameState(BaseModel):
     cost_usd: float = 0.0  # LLM cost of this game so far
     lang: Lang = "en"
     clues_found: list[str] = Field(default_factory=list)
+    inspected: list[str] = Field(default_factory=list)   # "location/hotspot"
 
     @property
     def finished(self) -> bool:
@@ -234,6 +235,13 @@ def check_unlocks(state: GameState, case: Case, suspect_id: str) -> list[str]:
 
 # ---------- clues: evidence found by talking ----------
 
+def clue_evidence(case: Case, clue: Clue) -> list[str]:
+    """All evidence a clue leads to: given directly, or lying at hotspots it opens."""
+    via_places = [e for loc in case.locations for h in loc.hotspots
+                  if h.requires_clue == clue.id for e in h.reveals_evidence]
+    return clue.reveals_evidence + via_places
+
+
 def available_clues(case: Case, state: GameState, suspect_id: str) -> list[Clue]:
     """Clues this suspect may let slip right now: not found yet, available, and
     still useful (at least one of their evidence items is not found yet)."""
@@ -245,7 +253,7 @@ def available_clues(case: Case, state: GameState, suspect_id: str) -> list[Clue]
             continue
         if clue.available_when and not cond_met(clue.available_when, s):
             continue
-        if all(e in state.evidence_found or e not in active_ev for e in clue.reveals_evidence):
+        if all(e in state.evidence_found or e not in active_ev for e in clue_evidence(case, clue)):
             continue
         out.append(clue)
     return out
@@ -281,11 +289,67 @@ def apply_mentions(state: GameState, case: Case, offered: list[str], mentioned: 
     found = []
     for cid in mentioned:
         if cid in offered and cid not in state.clues_found:
-            clue = next(c for sus in case.suspects for c in sus.clues if c.id == cid)
+            clue = case.clue(cid)
             state.clues_found.append(cid)
             _reveal(state, case, clue.reveals_evidence)
             found.append(cid)
     return found
+
+
+# ---------- locations: inspect hotspots (free: no question, no LLM) ----------
+
+def hotspot_status(state: GameState, location_id: str, hotspot) -> str:
+    if hotspot.requires_clue and hotspot.requires_clue not in state.clues_found:
+        return "locked"
+    return "done" if f"{location_id}/{hotspot.id}" in state.inspected else "open"
+
+
+def inspect(state: GameState, case: Case, location_id: str, hotspot_id: str) -> dict:
+    """Look at a hotspot. Returns {text, new_evidence}. Locked hotspots only give their
+    locked text; evidence is added the first time an open hotspot is inspected."""
+    if state.finished:
+        raise RuleError("The case is closed.")
+    try:
+        loc = case.location(location_id)
+        hs = next(h for h in loc.hotspots if h.id == hotspot_id)
+    except StopIteration:
+        raise RuleError("Unknown place", status=400)
+    tr = case.i18n.get(state.lang)
+    t = tr.locations[location_id].hotspots[hotspot_id] if tr and tr.locations else hs
+    if hotspot_status(state, location_id, hs) == "locked":
+        return {"text": t.locked_text or t.text, "new_evidence": [], "locked": True}
+    before = list(state.evidence_found)
+    key = f"{location_id}/{hotspot_id}"
+    if key not in state.inspected:
+        state.inspected.append(key)
+        _reveal(state, case, hs.reveals_evidence)
+    return {"text": t.text, "new_evidence": [e for e in state.evidence_found if e not in before],
+            "locked": False}
+
+
+def locations_view(case: Case, state: GameState) -> list[dict]:
+    tr = case.i18n.get(state.lang)
+    out = []
+    for loc in case.locations:
+        lt = tr.locations.get(loc.id) if tr else None
+        out.append({
+            "id": loc.id, "kind": loc.kind,
+            "name": lt.name if lt else loc.name,
+            "description": lt.description if lt else loc.description,
+            "hotspots": [{
+                "id": h.id, "x": h.x, "y": h.y,
+                "label": lt.hotspots[h.id].label if lt else h.label,
+                "status": hotspot_status(state, loc.id, h),
+            } for h in loc.hotspots],
+        })
+    return out
+
+
+def lead_text(case: Case, clue_id: str, lang: str) -> str:
+    tr = case.i18n.get(lang)
+    if tr and clue_id in tr.leads:
+        return tr.leads[clue_id]
+    return case.clue(clue_id).lead
 
 
 # ---------- what one suspect is allowed to know ----------
@@ -382,5 +446,7 @@ def public_view(case: Case, state: GameState) -> dict:
         "evidence_found": [text_evidence(case, e, lang) for e in state.evidence_found],
         "motives": [{"id": m.id, "label": text_motive(case, m.id, lang)} for m in case.motives],
         "accusation": state.accusation.model_dump() if state.accusation else None,
+        "locations": locations_view(case, state),
+        "leads": [lead_text(case, c, lang) for c in state.clues_found if lead_text(case, c, lang)],
         "cost_usd": round(state.cost_usd, 6),
     }

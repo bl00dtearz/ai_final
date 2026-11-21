@@ -41,6 +41,12 @@ def test_single_evidence_string_accepted(raw):
     (lambda r: r["suspects"][1]["lies"][0].update(id="L1"), "duplicate lie/secret"),
     (lambda r: r["suspects"][0]["knowledge"].append({"text": "x", "revealed_by": "S2"}), "unknown secret"),
     (lambda r: r["suspects"][0]["secrets"][0].update(unlock_condition={}), "needs evidence"),
+    (lambda r: r["locations"][1]["hotspots"][3].update(requires_clue="C9"), "unknown clue"),
+    (lambda r: r["locations"][1]["hotspots"][0].update(reveals_evidence=["E9"]), "unknown evidence"),
+    (lambda r: r["locations"][1]["hotspots"][3].update(requires_clue=None), "neither reveals evidence"),
+    (lambda r: r["i18n"]["ru"]["locations"].pop("front_desk"), "locations"),
+    (lambda r: r["i18n"]["ru"]["locations"]["vale_office"]["hotspots"].pop("drawer"), "hotspot ids"),
+    (lambda r: r["i18n"]["ru"]["leads"].pop("C1"), "leads"),
 ])
 def test_broken_references_rejected(raw, mutate, message):
     broken = copy.deepcopy(raw)

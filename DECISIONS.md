@@ -92,3 +92,10 @@ A log of choices made during the project, why they were made and what went wrong
 - The judge also gets the statements the player heard from other suspects (their `claims`), so it can catch contradictions between witnesses (CLAUDE.md game rule).
 - Per-turn judge data (retries, rejections, contradiction) is stored in a new `turns.extra_json` column, with an automatic migration for older databases.
 - Mock mode has a mock judge: it passes everything, but on an admission turn reports the suspect's first earlier statement as a caught contradiction, so the effect can be built and tested without spending requests.
+
+## 2026-11-21 — Locations with inspection; clues lead to places
+- **Decision (user's choice):** the case has 5 locations: the Interrogation Room (3rd Precinct, where all questioning happens), the Control Room (crime scene), Vale's Office, the Tape Archive and the Front Desk. Each has hotspots with short descriptions. Inspecting is free: no question spent, no LLM call.
+- **Clues now point to a place:** Otto's rolling tape opens the tape machine in the control room (E2); Ivy's desk opens the drawer in Vale's office (E3, E4). The player gets a *lead* ("Ivy: Vale hid something in his desk drawer. Search his office.") and picks the evidence up by inspecting. Juno's S1 still gives E2 directly.
+- **Why:** it makes the extra locations matter in play, and finding evidence becomes an action, not just a pop-up.
+- **Bug found while doing it:** after moving the evidence from clues to hotspots, a clue with no direct evidence counted as "useless" (`all([])` is True) and was never offered to the suspect. Clue usefulness now includes the evidence behind the hotspots it opens (`clue_evidence`).
+- Flavour hotspots carry extra hints without new evidence ids (the gold record is the "Midnight Static" award; the archive log is signed "S.C."; the loading dock door opens without a key).

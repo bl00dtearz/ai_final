@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import game, judge, llm, storage, suspect
 from .case_loader import load_case
 from .game import RuleError
-from .models import AccuseRequest, AskRequest, NewGameRequest, PresentRequest
+from .models import AccuseRequest, AskRequest, InspectRequest, NewGameRequest, PresentRequest
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 
@@ -123,6 +123,7 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
             "contradiction": None,
             "unlocked": [],
             "new_evidence": [],
+            "new_leads": [],
             "error": "rate_limited" if rate_limited else "provider_error",
             "game": game.public_view(case, state),
         }
@@ -130,6 +131,7 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
     # clues the suspect reports it let slip -> evidence found
     mentioned = r.mentioned + game.keyword_mentions(case, offered, r.reply)
     game.apply_mentions(draft, case, offered, mentioned)
+    new_clues = [c for c in draft.clues_found if c not in state.clues_found]
     game.apply_pressure(draft, suspect_id, r.emotion_hint)
     contradiction = _localise_contradiction(case, draft.lang, extra.get("contradiction"))
     if contradiction:
@@ -148,6 +150,7 @@ def _turn(game_id: str, suspect_id: str, kind: str, player_text: str,
         "contradiction": contradiction,           # caught by the judge -> UI effect
         "unlocked": unlocked,
         "new_evidence": [game.text_evidence(case, e, draft.lang) for e in new_evidence],
+        "new_leads": [game.lead_text(case, c, draft.lang) for c in new_clues],
         "error": None,
         "game": game.public_view(case, draft),
     }
@@ -209,6 +212,20 @@ def present(game_id: str, req: PresentRequest):
     ev = game.text_evidence(case, req.evidence_id, state.lang)
     message = PRESENT_LINE[state.lang].format(**ev)
     return _turn(game_id, req.suspect_id, "present", req.evidence_id, message, req.evidence_id)
+
+
+@app.post("/games/{game_id}/inspect")
+def inspect(game_id: str, req: InspectRequest):
+    """Inspect a hotspot in a location. Free: no question is spent and no LLM is called."""
+    state, case = _load(game_id)
+    try:
+        r = game.inspect(state, case, req.location_id, req.hotspot_id)
+    except RuleError as e:
+        raise _rule_error(e)
+    storage.save_game(state)
+    return {"text": r["text"], "locked": r["locked"],
+            "new_evidence": [game.text_evidence(case, e, state.lang) for e in r["new_evidence"]],
+            "game": game.public_view(case, state)}
 
 
 @app.post("/games/{game_id}/accuse")

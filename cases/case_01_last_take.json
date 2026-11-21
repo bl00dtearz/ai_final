@@ -287,10 +287,7 @@
         {
           "id": "C2",
           "hint": "Vale kept an old cassette locked in the drawer of his desk and got furious if anyone touched it; if the police want Vale's secrets, that drawer is the place. (The same drawer holds his royalty ledger, which you would rather nobody read.)",
-          "reveals_evidence": [
-            "E3",
-            "E4"
-          ],
+          "reveals_evidence": [],
           "available_when": {
             "nerves_at_least": 30
           },
@@ -302,7 +299,8 @@
             "drawer",
             "стол",
             "ящик"
-          ]
+          ],
+          "lead": "Ivy: Vale hid something in his desk drawer. Search his office."
         }
       ]
     },
@@ -352,9 +350,7 @@
         {
           "id": "C1",
           "hint": "When you found the body, the big tape machine in the control room was still running: the reel was turning, recording the whole time. Nobody has listened to that tape yet.",
-          "reveals_evidence": [
-            "E2"
-          ],
+          "reveals_evidence": [],
           "auto_unlock": {
             "nerves_at_least": 40
           },
@@ -369,7 +365,8 @@
             "катушк",
             "лента",
             "записыва"
-          ]
+          ],
+          "lead": "Otto: the tape machine in the control room was still recording. Inspect it."
         }
       ]
     }
@@ -450,7 +447,263 @@
         "tape archive room": "архив плёнок",
         "control room": "аппаратная",
         "Vale's desk": "стол Вейла"
+      },
+      "locations": {
+        "interrogation": {
+          "name": "Допросная",
+          "description": "3-й участок полиции Порт-Люмена, 2 часа ночи. Одна лампа, один стол, одно зеркало, которое не зеркало.",
+          "hotspots": {
+            "board": {
+              "label": "Доска расследования",
+              "text": "Фотографии на красной нитке: студия, золотая пластинка, четыре лица. Виктор Вейл в центре, обведён дважды."
+            },
+            "mirror": {
+              "label": "Зеркало",
+              "text": "Ваше уставшее лицо. Кто-то за стеклом ждёт имя, пока не приехали адвокаты."
+            }
+          }
+        },
+        "control_room": {
+          "name": "Аппаратная (место убийства)",
+          "description": "Lumen Sound, второй этаж. Микшерный пульт ещё светится. Здесь умер Виктор Вейл.",
+          "hotspots": {
+            "outline": {
+              "label": "Контур тела",
+              "text": "Вейл упал между пультом и окном. Один тяжёлый удар по голове. Следов долгой борьбы нет."
+            },
+            "gold_record": {
+              "label": "Золотая пластинка",
+              "text": "Орудие убийства. На табличке: «Midnight Static, Виктор Вейл, 1984». Рамка треснула и в пятнах."
+            },
+            "desk": {
+              "label": "Микшерный пульт",
+              "text": "Лист сессии: вечерняя сессия закончилась в 22:00. Дежурный звукорежиссёр: С. Крейн."
+            },
+            "tape_machine": {
+              "label": "Магнитофон",
+              "locked_text": "Большой катушечный магнитофон, полиция его выключила. Пока ничто не подсказывает присмотреться.",
+              "text": "Отто был прав: он писал всю ночь. Вы забираете катушку. На ней чей-то голос."
+            }
+          }
+        },
+        "vale_office": {
+          "name": "Кабинет Вейла",
+          "description": "Кожа, золотые рамы и запах сигар. Из-за этого стола Вейл правил музыкой города.",
+          "hotspots": {
+            "papers": {
+              "label": "Бумаги на столе",
+              "text": "Проект договора: права на «Midnight Static» продаются лейблу из другого города. Подписание в понедельник."
+            },
+            "drawer": {
+              "label": "Запертый ящик",
+              "locked_text": "Запертый ящик. Без причины вы его не взломаете.",
+              "text": "Вы вскрываете ящик, как намекнула Айви. Внутри старая демо-кассета и книга гонораров Вейла."
+            },
+            "wall": {
+              "label": "Стена с пластинками",
+              "text": "Двенадцать золотых пластинок. Один пустой крючок, где висела награда за «Midnight Static»."
+            }
+          }
+        },
+        "tape_archive": {
+          "name": "Архив плёнок",
+          "description": "Полки с катушками от пола до потолка, одна голая лампочка. За стеной аппаратная.",
+          "hotspots": {
+            "chair": {
+              "label": "Рабочий стол",
+              "text": "Придвинутый стул, полная пепельница, раскрытые катушки 1981–1983 годов. Кто-то долго сидел здесь этой ночью."
+            },
+            "log": {
+              "label": "Журнал архива",
+              "text": "Последняя запись подписана «С.К.». Время не указано."
+            },
+            "wall": {
+              "label": "Тонкая стена",
+              "text": "Сквозь эту стену слышно каждое слово, сказанное в аппаратной."
+            }
+          }
+        },
+        "front_desk": {
+          "name": "Проходная",
+          "description": "Пост ночного охранника: журнал входа, четыре монитора, остывший кофе.",
+          "hotspots": {
+            "monitors": {
+              "label": "Мониторы",
+              "text": "Вход, холл, коридор, погрузочная площадка. Никто не смотрит на них, пока охранник спит."
+            },
+            "coffee": {
+              "label": "Чашка кофе",
+              "text": "Остывший кофе. Кольцо на блюдце совпадает с пятном на журнале мониторов."
+            },
+            "dock": {
+              "label": "Дверь погрузочной",
+              "text": "Задняя дверь в переулок открывается изнутри без ключа. Уходя так, никто нигде не расписывается."
+            }
+          }
+        }
+      },
+      "leads": {
+        "C2": "Айви: Вейл что-то прятал в ящике стола. Обыщите его кабинет.",
+        "C1": "Отто: магнитофон в аппаратной всё ещё писал. Осмотрите его."
       }
     }
-  }
+  },
+  "locations": [
+    {
+      "id": "interrogation",
+      "kind": "interrogation",
+      "name": "Interrogation Room",
+      "description": "Port Lumen 3rd Precinct, 2 a.m. One lamp, one table, one mirror that is not a mirror.",
+      "hotspots": [
+        {
+          "id": "board",
+          "label": "Case board",
+          "x": 22,
+          "y": 38,
+          "text": "Photos pinned with red string: the studio, the gold record, four faces. Victor Vale in the middle, circled twice."
+        },
+        {
+          "id": "mirror",
+          "label": "One-way mirror",
+          "x": 74,
+          "y": 34,
+          "text": "Your own tired face. Somebody behind the glass is waiting for a name before the lawyers arrive."
+        }
+      ]
+    },
+    {
+      "id": "control_room",
+      "kind": "scene",
+      "name": "Control Room (crime scene)",
+      "description": "Lumen Sound, second floor. The mixing desk still glows. This is where Victor Vale died.",
+      "hotspots": [
+        {
+          "id": "outline",
+          "label": "Chalk outline",
+          "x": 30,
+          "y": 72,
+          "text": "Vale fell between the mixing desk and the window. One heavy blow to the head. No sign of a long fight."
+        },
+        {
+          "id": "gold_record",
+          "label": "Gold record",
+          "x": 55,
+          "y": 30,
+          "text": "The weapon. The plaque reads: \"Midnight Static, Victor Vale, 1984\". The frame is cracked and stained."
+        },
+        {
+          "id": "desk",
+          "label": "Mixing desk",
+          "x": 42,
+          "y": 58,
+          "text": "A session sheet: evening session ended 22:00. Engineer on duty: S. Crane."
+        },
+        {
+          "id": "tape_machine",
+          "label": "Tape machine",
+          "x": 80,
+          "y": 50,
+          "requires_clue": "C1",
+          "reveals_evidence": [
+            "E2"
+          ],
+          "locked_text": "A big reel-to-reel machine, switched off by the police. Nothing tells you to look closer yet.",
+          "text": "Otto was right: it was recording all night. You take the reel. Somebody's voice is on it."
+        }
+      ]
+    },
+    {
+      "id": "vale_office",
+      "kind": "scene",
+      "name": "Vale's Office",
+      "description": "Leather, gold frames and the smell of cigars. Vale ran the city's music from this desk.",
+      "hotspots": [
+        {
+          "id": "papers",
+          "label": "Papers on the desk",
+          "x": 36,
+          "y": 52,
+          "text": "A draft contract: the rights to \"Midnight Static\" sold to an out-of-town label. Signing on Monday."
+        },
+        {
+          "id": "drawer",
+          "label": "Locked drawer",
+          "x": 58,
+          "y": 66,
+          "requires_clue": "C2",
+          "reveals_evidence": [
+            "E3",
+            "E4"
+          ],
+          "locked_text": "A locked drawer. Without a reason you won't force it.",
+          "text": "You force the drawer, as Ivy hinted. Inside: an old demo cassette and Vale's royalty ledger."
+        },
+        {
+          "id": "wall",
+          "label": "Wall of records",
+          "x": 78,
+          "y": 28,
+          "text": "Twelve gold records. One empty hook, where the \"Midnight Static\" award used to hang."
+        }
+      ]
+    },
+    {
+      "id": "tape_archive",
+      "kind": "scene",
+      "name": "Tape Archive",
+      "description": "Shelves of reels from floor to ceiling, one bare bulb. Next door to the control room.",
+      "hotspots": [
+        {
+          "id": "chair",
+          "label": "Work table",
+          "x": 40,
+          "y": 62,
+          "text": "A chair pulled up, a full ashtray, reels from 1981 to 1983 left open. Someone sat here a long time tonight."
+        },
+        {
+          "id": "log",
+          "label": "Archive log",
+          "x": 66,
+          "y": 44,
+          "text": "The last entry is signed \"S.C.\". No time written."
+        },
+        {
+          "id": "wall",
+          "label": "Thin wall",
+          "x": 18,
+          "y": 36,
+          "text": "Through this wall you can hear every word said in the control room."
+        }
+      ]
+    },
+    {
+      "id": "front_desk",
+      "kind": "scene",
+      "name": "Front Desk",
+      "description": "The night guard's post: sign-in book, four monitors, a cold coffee.",
+      "hotspots": [
+        {
+          "id": "monitors",
+          "label": "Monitors",
+          "x": 50,
+          "y": 34,
+          "text": "Entrance, lobby, corridor, loading dock. Nobody watches them while the guard sleeps."
+        },
+        {
+          "id": "coffee",
+          "label": "Coffee cup",
+          "x": 30,
+          "y": 64,
+          "text": "Cold coffee. The ring on the saucer matches the stain on the monitor log."
+        },
+        {
+          "id": "dock",
+          "label": "Loading dock door",
+          "x": 82,
+          "y": 52,
+          "text": "The back door to the alley opens from inside without a key. Leaving this way, nobody signs anything."
+        }
+      ]
+    }
+  ]
 }

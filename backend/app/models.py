@@ -70,12 +70,14 @@ class Lie(BaseModel):
 
 class Clue(BaseModel):
     """Something a suspect may let slip in conversation (PLAN.md: "discovered by asking
-    the right suspects"). The suspect reports it in its JSON (`mentioned`) and the server
-    adds `reveals_evidence`. Safety net: when `auto_unlock` holds, the suspect is told to
-    let it slip, so the case can always be solved."""
+    the right suspects"). The suspect reports it in its JSON (`mentioned`); the server then
+    adds `reveals_evidence` and opens every hotspot that `requires_clue` it (the evidence is
+    picked up there). Safety net: when `auto_unlock` holds, the suspect is told to let it
+    slip, so the case can always be solved."""
     id: str
-    hint: str
-    reveals_evidence: list[str] = Field(min_length=1)
+    hint: str            # what the suspect may say (English, for the suspect prompt)
+    lead: str = ""       # what the player is told when the clue is found
+    reveals_evidence: list[str] = Field(default_factory=list)
     available_when: UnlockCondition | None = None  # None = from the start
     auto_unlock: UnlockCondition
     # Backup for the self-report: lower-case word stems (any language). If an offered
@@ -119,6 +121,26 @@ class Suspect(BaseModel):
         return self
 
 
+class Hotspot(BaseModel):
+    """A thing to look at in a location. Inspecting is free (no question, no LLM)."""
+    id: str
+    label: str
+    text: str
+    x: float = Field(ge=0, le=100)   # position on the scene, percent
+    y: float = Field(ge=0, le=100)
+    requires_clue: str | None = None  # locked until this clue is found
+    locked_text: str = ""
+    reveals_evidence: list[str] = Field(default_factory=list)
+
+
+class Location(BaseModel):
+    id: str
+    kind: Literal["interrogation", "scene"] = "scene"
+    name: str
+    description: str
+    hotspots: list[Hotspot] = Field(default_factory=list)
+
+
 class Victim(BaseModel):
     name: str
     description: str
@@ -138,6 +160,18 @@ class SuspectText(BaseModel):
     role: str
 
 
+class HotspotText(BaseModel):
+    label: str
+    text: str
+    locked_text: str = ""
+
+
+class LocationText(BaseModel):
+    name: str
+    description: str
+    hotspots: dict[str, HotspotText] = Field(default_factory=dict)
+
+
 class Translation(BaseModel):
     """Player-visible texts in another language. The truth itself (ids, culprit,
     key evidence) is not duplicated; only how it is shown to the player."""
@@ -149,6 +183,8 @@ class Translation(BaseModel):
     summary: str
     timeline: list[str]
     glossary: dict[str, str] = Field(default_factory=dict)  # how names are written in this language
+    locations: dict[str, LocationText] = Field(default_factory=dict)
+    leads: dict[str, str] = Field(default_factory=dict)       # clue id -> lead text
 
 
 class Case(BaseModel):
@@ -161,6 +197,7 @@ class Case(BaseModel):
     motives: list[Motive]
     evidence: list[Evidence]
     suspects: list[Suspect]
+    locations: list[Location] = Field(default_factory=list)
     i18n: dict[Lang, Translation] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -195,6 +232,28 @@ class Case(BaseModel):
         if len(item_ids) != len(set(item_ids)):
             raise ValueError("duplicate lie/secret/clue id")
 
+        clue_ids = {c.id for s in self.suspects for c in s.clues}
+        loc_ids = [loc.id for loc in self.locations]
+        if len(loc_ids) != len(set(loc_ids)):
+            raise ValueError("duplicate location id")
+        opened = set()
+        for loc in self.locations:
+            hs_ids = [h.id for h in loc.hotspots]
+            if len(hs_ids) != len(set(hs_ids)):
+                raise ValueError(f"location {loc.id}: duplicate hotspot id")
+            for h in loc.hotspots:
+                if h.requires_clue is not None:
+                    if h.requires_clue not in clue_ids:
+                        raise ValueError(f"hotspot {loc.id}/{h.id}: unknown clue {h.requires_clue!r}")
+                    opened.add(h.requires_clue)
+                for eid in h.reveals_evidence:
+                    if eid not in evidence_ids:
+                        raise ValueError(f"hotspot {loc.id}/{h.id}: unknown evidence {eid!r}")
+        for s in self.suspects:
+            for clue in s.clues:
+                if not clue.reveals_evidence and clue.id not in opened:
+                    raise ValueError(f"clue {clue.id} neither reveals evidence nor opens a hotspot")
+
         # a translation must cover exactly the same ids
         for lang, tr in self.i18n.items():
             for label, got, want in (("motives", tr.motives, motive_ids),
@@ -204,6 +263,14 @@ class Case(BaseModel):
                     raise ValueError(f"i18n.{lang}.{label}: ids don't match the case")
             if len(tr.timeline) != len(self.truth.timeline):
                 raise ValueError(f"i18n.{lang}.timeline: length doesn't match truth.timeline")
+            if self.locations:
+                if set(tr.locations) != set(loc_ids):
+                    raise ValueError(f"i18n.{lang}.locations: ids don't match the case")
+                for loc in self.locations:
+                    if set(tr.locations[loc.id].hotspots) != {h.id for h in loc.hotspots}:
+                        raise ValueError(f"i18n.{lang}.locations.{loc.id}: hotspot ids don't match")
+            if set(tr.leads) != {c.id for s in self.suspects for c in s.clues if c.lead}:
+                raise ValueError(f"i18n.{lang}.leads: ids don't match the clues")
         return self
 
     def suspect(self, suspect_id: str) -> Suspect:
@@ -211,6 +278,12 @@ class Case(BaseModel):
 
     def evidence_item(self, evidence_id: str) -> Evidence:
         return next(e for e in self.evidence if e.id == evidence_id)
+
+    def location(self, location_id: str) -> Location:
+        return next(loc for loc in self.locations if loc.id == location_id)
+
+    def clue(self, clue_id: str) -> Clue:
+        return next(c for s in self.suspects for c in s.clues if c.id == clue_id)
 
 
 # ---------- API payloads ----------
@@ -235,3 +308,8 @@ class AccuseRequest(BaseModel):
     culprit_id: str
     motive_id: str
     evidence_id: str
+
+
+class InspectRequest(BaseModel):
+    location_id: str
+    hotspot_id: str
