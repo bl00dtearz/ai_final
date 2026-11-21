@@ -75,6 +75,16 @@
   }
 }
 
+/* menu picture: the red neon sign is on the right, so the menu moves to the left */
+.center[data-left='true'] {
+  align-items: flex-start;
+  padding-left: 7vw;
+}
+
+.center[data-left='true'] .menu {
+  align-items: flex-start;
+}
+
 .center[data-intro='true'] .logo {
   font-size: clamp(56px, 9vw, 110px);
 }
@@ -220,8 +230,16 @@
 }
 
 /* black-and-white city, one red accent: the logo and the main button */
-.bw img {
+.bw[data-mode='fallback'] img {
   filter: grayscale(1) contrast(1.35) brightness(0.62);
+}
+
+.bw[data-mode='menu'] img {
+  filter: brightness(0.85);
+}
+
+.bw[data-mode='board'] img {
+  filter: brightness(0.55) blur(1.5px);
 }
 
 .corner {

@@ -41,8 +41,10 @@ export function Title({
   }, [])
   return (
     <div className={styles.root}>
-      <div className={styles.bw}>
-        <SceneBackground image={bg} />
+      {/* main menu: the studio street (already black and white with the red sign);
+          case file: the detective's board; fallback: the precinct lobby made black and white */}
+      <div className={styles.bw} data-mode={game ? 'board' : bg.endsWith('menu.jpg') ? 'menu' : 'fallback'}>
+        <SceneBackground image={game ? '/assets/ui/board.jpg' : bg} />
       </div>
       <div className={styles.corner}>
         <button className={styles.gear} onClick={() => setSettings(true)} aria-label={t.settings} title={t.settings}>
@@ -51,7 +53,7 @@ export function Title({
         <MuteToggle t={t} />
       </div>
       <AnimatePresence>{settings && <SettingsPanel onClose={() => setSettings(false)} t={t} />}</AnimatePresence>
-      <div className={styles.center} data-intro={game !== null}>
+      <div className={styles.center} data-intro={game !== null} data-left={!game && bg.endsWith('menu.jpg')}>
         <motion.h1
           className={styles.logo}
           initial={{ opacity: 0, letterSpacing: '0.6em' }}

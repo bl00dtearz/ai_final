@@ -61,7 +61,7 @@ export function Accusation({
 
   return (
     <div className={styles.root}>
-      <SceneBackground dim />
+      <SceneBackground dim image="/assets/ui/alley.jpg" />
       <div className={styles.darken} />
       <div className={styles.corner}>
         <MuteToggle t={t} />

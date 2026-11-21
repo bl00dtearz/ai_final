@@ -4,7 +4,7 @@ import { LocationArt, type Place } from './LocationArt'
 import styles from './SceneBackground.module.css'
 
 /** Places that have painted art in /assets/locations/<id>.jpg. The rest use the SVG art. */
-const PAINTED = new Set<string>(['interrogation', 'control_room', 'vale_office', 'tape_archive'])
+const PAINTED = new Set<string>(['interrogation', 'control_room', 'vale_office', 'tape_archive', 'front_desk'])
 
 export const hasPaintedArt = (place: string) => PAINTED.has(place)
 

@@ -556,7 +556,7 @@
         },
         "front_desk": {
           "name": "Проходная",
-          "description": "Пост ночного охранника: журнал входа, четыре монитора, остывший кофе.",
+          "description": "Пост ночного охранника: журнал входа, четыре монитора, свежий кофе.",
           "hotspots": {
             "monitors": {
               "label": "Мониторы",
@@ -564,7 +564,7 @@
             },
             "coffee": {
               "label": "Чашка кофе",
-              "text": "Остывший кофе. Кольцо на блюдце совпадает с пятном на журнале мониторов."
+              "text": "Свежий кофе: Отто сварил новый, когда проснулся. Кольцо на блюдце совпадает с пятном на журнале мониторов."
             },
             "dock": {
               "label": "Дверь погрузочной",
@@ -739,27 +739,27 @@
       "id": "front_desk",
       "kind": "scene",
       "name": "Front Desk",
-      "description": "The night guard's post: sign-in book, four monitors, a cold coffee.",
+      "description": "The night guard's post: sign-in book, four monitors, a fresh pot of coffee.",
       "hotspots": [
         {
           "id": "monitors",
           "label": "Monitors",
-          "x": 50,
-          "y": 34,
+          "x": 86,
+          "y": 50,
           "text": "Entrance, lobby, corridor, loading dock. Nobody watches them while the guard sleeps."
         },
         {
           "id": "coffee",
           "label": "Coffee cup",
-          "x": 30,
-          "y": 64,
-          "text": "Cold coffee. The ring on the saucer matches the stain on the monitor log."
+          "x": 92,
+          "y": 71,
+          "text": "Fresh coffee: Otto made a new cup after he woke up. The ring on the saucer matches the stain on the monitor log."
         },
         {
           "id": "dock",
           "label": "Loading dock door",
-          "x": 82,
-          "y": 52,
+          "x": 36,
+          "y": 48,
           "text": "The back door to the alley opens from inside without a key. Leaving this way, nobody signs anything."
         }
       ]

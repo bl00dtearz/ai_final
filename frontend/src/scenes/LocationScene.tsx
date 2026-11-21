@@ -84,7 +84,7 @@ export function LocationScene({
           key={h.id}
           className={styles.hotspot}
           data-status={h.status}
-          data-up={h.y > 80}
+          data-up={h.y > 66}
           style={{ left: `${h.x}%`, top: `${h.y}%` }}
           onClick={() => inspect(h.id, h.label)}
           aria-label={h.label}

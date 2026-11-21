@@ -2,13 +2,11 @@
 
 New direction (replaces the neon look): **graphic-novel noir**, Port Lumen in 1987. Scenes have dark rooms, a single warm lamp, rain on the windows, cigarette smoke, deep shadows and muted colours. Characters are drawn in a hand-inked comic style and show strong emotions.
 
-## Status (21 Nov)
+## Status (21 Nov, evening)
 
-Done and in the game: 16 character sprites, the victim's portrait, 4 of 5 places (interrogation room, control room, Vale's office, tape archive), the title screen (the precinct lobby) and 5 evidence photos. The city map is drawn in code as a paper map on a cork board.
+All pictures are in the game: 16 character sprites (cut out), the victim's portrait, all 5 places, the main menu (the Lumen Sound street at night), the case-file background (the detective's board), the accusation background (a crime scene in an alley), the precinct lobby (fallback menu) and 5 evidence photos. Paintings are upscaled to 2560x1440. The city map is drawn in code as a paper map on a cork board.
 
-**Still needed:** the **Front Desk** of the studio (the "monitor room", see the corrected prompt below) and the **main menu** picture (section 3). The first try came out as a police station lobby, which is now the title screen. Until the new picture arrives, the game shows the old SVG scene toned down to the noir palette.
-
-Raw images are processed by `art/process_art.py`. It cuts the emotion sheets, resizes the pictures and adds the chalk outline to the crime scene.
+Raw images are processed by `art/process_art.py` (cuts the emotion sheets, adds the chalk outline to the crime scene), `art/cutout_sprites.py` (removes the character backgrounds) and `art/upscale_places.py` (x4 upscaling).
 
 The prompts are in English because most image generators work best with English text. Paste the **style block** at the start of every prompt so all pictures look like one game.
 

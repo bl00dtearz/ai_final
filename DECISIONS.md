@@ -149,3 +149,10 @@ A log of choices made during the project, why they were made and what went wrong
 - **Places:** the paintings were 1672x941 and looked soft full-screen. They were upscaled x4 with Real-ESRGAN (ONNX weights run with onnxruntime, tiled) and saved at 2560x1440. A ready-made upscaler executable was not used: running a downloaded binary was blocked by the agent's safety check, and the ONNX weights run in Python do the same job. The film grain was made lighter.
 - **Main menu:** shown in black and white with a red logo and button (the user's references: an ink street with a lone figure, and a black-and-white city with one red dress). Prompts for a dedicated menu picture are in `art/ART_PROMPTS.md`; the game uses `ui/menu.jpg` automatically when it exists.
 
+## 2026-11-21 — Last pictures: front desk, menu, board, alley
+- The author generated the four missing pictures. **Front desk** (the "monitor room") is now a painting; its markers sit on the monitors, the coffee and the open service door. The cup in the picture is steaming, so the text changed from "cold coffee" to "fresh coffee: Otto made a new cup after he woke up" (EN/RU); the clue (the ring matches the stain on the monitor log) stays.
+- **Main menu:** the Lumen Sound street at night. The game keeps only the red of the neon sign and its reflections and turns the rest black and white, as in the author's references (one red accent).
+- **Case file:** the detective's board in the lamp light, blurred and darkened behind the paper.
+- **Alley crime scene:** it does not fit Case 1 (Vale died indoors, in the control room), so it is not a location. It became the dark background of the accusation screen.
+- All four were upscaled x4 like the other paintings.
+
