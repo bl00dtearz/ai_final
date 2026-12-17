@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError, type AccusationResult, type GameView, type Lang } from './api'
 import { music } from './audio/music'
-import { setAmbience } from './audio/sound'
+import { setAmbience, uiClick, uiHover } from './audio/sound'
 import { Accusation } from './scenes/Accusation'
 import { CityMap } from './scenes/CityMap'
 import { Interrogation } from './scenes/Interrogation'
@@ -42,6 +42,40 @@ export default function App() {
   const [previous, setPrevious] = useState<Record<string, string> | null>(null)
   // an unfinished case from an earlier visit ("Continue the case")
   const [resumable, setResumable] = useState<GameView | null>(null)
+
+  // Browsers allow sound only after the first click or key press, so music and rain
+  // start on the very first one, wherever it is (the language buttons included).
+  useEffect(() => {
+    const startAudio = () => {
+      music.start()
+      music.play('calm')
+      setAmbience('street')
+    }
+    window.addEventListener('pointerdown', startAudio, { once: true })
+    window.addEventListener('keydown', startAudio, { once: true })
+    // one click sound for every button in the game (and a faint tick on hover)
+    const enabledButton = (e: Event) => {
+      const b = (e.target as HTMLElement | null)?.closest?.('button')
+      return b && !b.disabled ? b : null
+    }
+    let hovered: Element | null = null
+    const onDown = (e: PointerEvent) => {
+      if (enabledButton(e)) uiClick()
+    }
+    const onOver = (e: PointerEvent) => {
+      const b = enabledButton(e)
+      if (b && b !== hovered) uiHover()
+      hovered = b
+    }
+    window.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointerover', onOver)
+    return () => {
+      window.removeEventListener('pointerdown', startAudio)
+      window.removeEventListener('keydown', startAudio)
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointerover', onOver)
+    }
+  }, [])
 
   useEffect(() => {
     let id: string | null = null

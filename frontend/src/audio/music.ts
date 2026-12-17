@@ -24,10 +24,23 @@ const CHORDS: Record<Slot, number[]> = {
   reveal: [87.31, 130.81, 174.61, 220, 329.63],   // F major 7: release
 }
 
+// Notes the "late-night piano" may pick in each mood (Hz): A minor pentatonic for calm,
+// a darker set for tension, F major for the reveal.
+const BELLS: Record<Slot, number[]> = {
+  calm: [220, 261.63, 293.66, 329.63, 392, 440, 523.25],
+  tension: [146.83, 155.56, 220, 233.08, 293.66],
+  reveal: [174.61, 220, 261.63, 329.63, 349.23, 440],
+}
+
+/** Soft noir ambient: a warm, very quiet chord, sparse piano-like notes with a long tail,
+ *  and a slow heartbeat when the suspect is under pressure. All generated, no files. */
 class SynthPad {
   private ctx: AudioContext
   private out: GainNode
   private voices = new Map<Slot, GainNode>()
+  private slot: Slot | null = null
+  private timer = 0
+  private beatTimer = 0
 
   constructor() {
     this.ctx = new AudioContext()
@@ -35,38 +48,101 @@ class SynthPad {
     this.out.gain.value = isMuted() ? 0 : getSettings().music
     this.out.connect(this.ctx.destination)
     onSettings((s) => this.out.gain.setTargetAtTime(isMuted() ? 0 : s.music, this.ctx.currentTime, 0.1))
-    for (const slot of SLOTS) this.voices.set(slot, this.makeVoice(CHORDS[slot], slot === 'tension'))
+    for (const slot of SLOTS) this.voices.set(slot, this.makePad(CHORDS[slot]))
   }
 
-  private makeVoice(freqs: number[], pulse: boolean): GainNode {
+  /** A warm pad: sine + triangle (no buzzy sawtooth), low-passed, breathing slowly. */
+  private makePad(freqs: number[]): GainNode {
     const ctx = this.ctx
     const bus = ctx.createGain()
     bus.gain.value = 0
     const filter = ctx.createBiquadFilter()
     filter.type = 'lowpass'
-    filter.frequency.value = pulse ? 520 : 900
-    filter.Q.value = 4
-    // slow filter sweep, faster "heartbeat" for tension
+    filter.frequency.value = 650
     const lfo = ctx.createOscillator()
     const lfoGain = ctx.createGain()
-    lfo.frequency.value = pulse ? 1.1 : 0.07
-    lfoGain.gain.value = pulse ? 260 : 380
+    lfo.frequency.value = 0.05
+    lfoGain.gain.value = 180
     lfo.connect(lfoGain).connect(filter.frequency)
     lfo.start()
-    for (const f of freqs) {
-      for (const detune of [-7, 7]) {
+    freqs.forEach((f, i) => {
+      for (const [type, detune] of [['sine', -4], ['triangle', 5]] as const) {
         const osc = ctx.createOscillator()
-        osc.type = 'sawtooth'
+        osc.type = type
         osc.frequency.value = f
         osc.detune.value = detune
         const g = ctx.createGain()
-        g.gain.value = 0.018
+        g.gain.value = i === 0 ? 0.03 : 0.012 // the root a little louder, the rest a haze
         osc.connect(g).connect(filter)
         osc.start()
       }
-    }
+    })
     filter.connect(bus).connect(this.out)
     return bus
+  }
+
+  /** One soft piano-like note: quick attack, long fading tail, a quiet octave above. */
+  private bell(freq: number, gain: number) {
+    const ctx = this.ctx
+    const t = ctx.currentTime
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.01)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2)
+    const lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.value = 1800
+    g.connect(lp).connect(this.out)
+    for (const [mult, level] of [[1, 1], [2, 0.25], [3, 0.08]]) {
+      const o = ctx.createOscillator()
+      const og = ctx.createGain()
+      o.type = 'sine'
+      o.frequency.value = freq * mult
+      og.gain.value = level
+      o.connect(og).connect(g)
+      o.start(t)
+      o.stop(t + 3.3)
+    }
+  }
+
+  /** Heartbeat for tension: lub-dub, a low thump that drops in pitch. */
+  private beat() {
+    const ctx = this.ctx
+    for (const [delay, level] of [[0, 0.22], [0.22, 0.14]]) {
+      const t = ctx.currentTime + delay
+      const o = ctx.createOscillator()
+      const g = ctx.createGain()
+      o.type = 'sine'
+      o.frequency.setValueAtTime(70, t)
+      o.frequency.exponentialRampToValueAtTime(38, t + 0.18)
+      g.gain.setValueAtTime(level, t)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25)
+      o.connect(g).connect(this.out)
+      o.start(t)
+      o.stop(t + 0.3)
+    }
+  }
+
+  private schedule() {
+    window.clearTimeout(this.timer)
+    window.clearTimeout(this.beatTimer)
+    const slot = this.slot
+    if (!slot) return
+    const notes = BELLS[slot]
+    const next = () => {
+      if (this.slot !== slot) return
+      this.bell(notes[Math.floor(Math.random() * notes.length)], slot === 'tension' ? 0.035 : 0.05)
+      this.timer = window.setTimeout(next, 2600 + Math.random() * 4200)
+    }
+    this.timer = window.setTimeout(next, 1200)
+    if (slot === 'tension') {
+      const pulse = () => {
+        if (this.slot !== 'tension') return
+        this.beat()
+        this.beatTimer = window.setTimeout(pulse, 1300)
+      }
+      pulse()
+    }
   }
 
   play(slot: Slot | null) {
@@ -75,7 +151,11 @@ class SynthPad {
     for (const [s, g] of this.voices) {
       g.gain.cancelScheduledValues(t)
       g.gain.setValueAtTime(g.gain.value, t)
-      g.gain.linearRampToValueAtTime(s === slot ? 0.5 : 0, t + FADE_MS / 1000)
+      g.gain.linearRampToValueAtTime(s === slot ? 0.6 : 0, t + FADE_MS / 1000)
+    }
+    if (slot !== this.slot) {
+      this.slot = slot
+      this.schedule()
     }
   }
 

@@ -58,6 +58,7 @@ function out(ac: AudioContext): GainNode {
 let ambBus: GainNode | null = null
 let rainGain: GainNode | null = null
 let humGain: GainNode | null = null
+let rainLp: BiquadFilterNode | null = null
 
 function ambienceLevel() {
   return muted ? 0 : getSettings().ambient
@@ -69,31 +70,27 @@ function buildAmbience(ac: AudioContext) {
   ambBus.connect(ac.destination)
   onSettings(() => ambBus?.gain.setTargetAtTime(ambienceLevel(), ac.currentTime, 0.2))
   onMuteChange(() => ambBus?.gain.setTargetAtTime(ambienceLevel(), ac.currentTime, 0.1))
-  // rain: 4 s of noise, band-limited, with slow random swells
-  const len = ac.sampleRate * 4
-  const buf = ac.createBuffer(2, len, ac.sampleRate)
-  for (let ch = 0; ch < 2; ch++) {
-    const d = buf.getChannelData(ch)
-    let last = 0
-    for (let i = 0; i < len; i++) {
-      const white = Math.random() * 2 - 1
-      last = (last + 0.02 * white) / 1.02 // brown-ish base
-      d[i] = white * 0.35 + last * 3 + (Math.random() < 0.0008 ? (Math.random() - 0.5) * 2 : 0) // drops
-    }
-  }
-  const rain = ac.createBufferSource()
-  rain.buffer = buf
-  rain.loop = true
-  const hp = ac.createBiquadFilter()
-  hp.type = 'highpass'
-  hp.frequency.value = 300
-  const lp = ac.createBiquadFilter()
-  lp.type = 'lowpass'
-  lp.frequency.value = 2600
+  // rain: a recorded loop (public/audio/rain.mp3: light rain, distant thunder).
+  // Indoors it goes through a low-pass filter, as if heard through the window glass.
+  rainLp = ac.createBiquadFilter()
+  rainLp.type = 'lowpass'
+  rainLp.frequency.value = 16000
   rainGain = ac.createGain()
   rainGain.gain.value = 0
-  rain.connect(hp).connect(lp).connect(rainGain).connect(ambBus)
-  rain.start()
+  rainLp.connect(rainGain).connect(ambBus)
+  fetch('/audio/rain.mp3')
+    .then((r) => r.arrayBuffer())
+    .then((data) => ac.decodeAudioData(data))
+    .then((buf) => {
+      const rain = ac.createBufferSource()
+      rain.buffer = buf
+      rain.loop = true
+      rain.connect(rainLp!)
+      rain.start()
+    })
+    .catch(() => {
+      /* no file: the game simply has no rain */
+    })
   // room: a low mains hum of an old lamp
   const hum = ac.createOscillator()
   hum.frequency.value = 50
@@ -116,9 +113,11 @@ export function setAmbience(kind: 'street' | 'room' | 'off') {
   if (!ac) return
   if (!ambBus) buildAmbience(ac)
   const t = ac.currentTime
-  const rain = kind === 'street' ? 0.09 : kind === 'room' ? 0.035 : 0
-  const hum = kind === 'room' ? 0.012 : 0
+  // outside the rain is bright; inside it is muffled by the window glass
+  const rain = kind === 'street' ? 0.6 : kind === 'room' ? 0.5 : 0
+  const hum = kind === 'room' ? 0.004 : 0
   rainGain?.gain.setTargetAtTime(rain, t, 0.8)
+  rainLp?.frequency.setTargetAtTime(kind === 'room' ? 1400 : 16000, t, 0.8)
   humGain?.gain.setTargetAtTime(hum, t, 0.8)
 }
 
@@ -169,12 +168,15 @@ export function blip(pitch: number) {
   const t = ac.currentTime
   const osc = ac.createOscillator()
   const gain = ac.createGain()
-  osc.type = 'square'
+  osc.type = 'triangle' // softer than the old square wave
   osc.frequency.value = 220 * pitch * (0.92 + Math.random() * 0.16)
   gain.gain.setValueAtTime(0.0001, t)
-  gain.gain.exponentialRampToValueAtTime(0.035, t + 0.005)
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05)
-  osc.connect(gain).connect(out(ac))
+  gain.gain.exponentialRampToValueAtTime(0.05, t + 0.004)
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045)
+  const lp = ac.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = 1500
+  osc.connect(gain).connect(lp).connect(out(ac))
   osc.start(t)
   osc.stop(t + 0.06)
 }
@@ -245,4 +247,54 @@ export function glitch() {
   src.buffer = buf
   src.connect(g).connect(out(ac))
   src.start()
+}
+
+/** UI click for every button: a short muted "tick" like a typewriter key or a switch. */
+export function uiClick() {
+  if (muted) return
+  const ac = audio()
+  if (!ac) return
+  const t = ac.currentTime
+  const len = Math.floor(ac.sampleRate * 0.03)
+  const buf = ac.createBuffer(1, len, ac.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4)
+  const src = ac.createBufferSource()
+  src.buffer = buf
+  const bp = ac.createBiquadFilter()
+  bp.type = 'bandpass'
+  bp.frequency.value = 2200
+  bp.Q.value = 1.2
+  const g = ac.createGain()
+  g.gain.value = 0.35
+  src.connect(bp).connect(g).connect(out(ac))
+  src.start(t)
+  // a soft low body under the tick
+  const o = ac.createOscillator()
+  const og = ac.createGain()
+  o.type = 'sine'
+  o.frequency.setValueAtTime(160, t)
+  o.frequency.exponentialRampToValueAtTime(90, t + 0.05)
+  og.gain.setValueAtTime(0.06, t)
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.06)
+  o.connect(og).connect(out(ac))
+  o.start(t)
+  o.stop(t + 0.07)
+}
+
+/** A very quiet tick when the pointer moves onto a button. */
+export function uiHover() {
+  if (muted) return
+  const ac = audio()
+  if (!ac || ac.state !== 'running') return
+  const t = ac.currentTime
+  const o = ac.createOscillator()
+  const g = ac.createGain()
+  o.type = 'sine'
+  o.frequency.value = 1400
+  g.gain.setValueAtTime(0.012, t)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04)
+  o.connect(g).connect(out(ac))
+  o.start(t)
+  o.stop(t + 0.05)
 }

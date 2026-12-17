@@ -13,8 +13,9 @@ export interface Settings {
 
 export const MS_PER_CHAR: Record<TextSpeed, number> = { slow: 45, normal: 28, fast: 12, instant: 0 }
 
-const KEY = 'alibi.settings'
-const DEFAULTS: Settings = { textSpeed: 'normal', music: 0.8, sfx: 0.9, ambient: 0.6 }
+const KEY = 'alibi.settings.v2' // v2: quieter defaults (older saved volumes are ignored)
+// quiet by default: music and rain sit in the background under the dialogue
+const DEFAULTS: Settings = { textSpeed: 'normal', music: 0.35, sfx: 0.7, ambient: 0.35 }
 
 function load(): Settings {
   try {

@@ -156,3 +156,12 @@ A log of choices made during the project, why they were made and what went wrong
 - **Alley crime scene:** it does not fit Case 1 (Vale died indoors, in the control room), so it is not a location. It became the dark background of the accusation screen.
 - All four were upscaled x4 like the other paintings.
 
+## 2026-12-17 — Sound: quieter, a real rain recording, clicks on every button
+- **What the author did not like:** the music (a buzzy sawtooth pad), the generated rain (it sounded like static) and the volume (too loud, not a background). Also the music started only after "Enter Port Lumen".
+- **Music:** the generated pad now uses sine and triangle waves with a low-pass filter, plus sparse piano-like notes with a long tail and a slow heartbeat in the tension slot. Still no third-party music.
+- **Rain:** replaced by the author's own recording (`public/audio/rain.mp3`), looped. Indoors it is low-passed, as if heard through the window glass.
+- **Volume:** defaults lowered (music 35%, ambience 35%, effects 70%); the settings key was bumped to `alibi.settings.v2` so old saved volumes do not override the new defaults.
+- **Start:** browsers allow sound only after a user gesture, so music and rain start on the first click or key press anywhere, not only on the main button.
+- **Clicks:** one global listener plays a short click on every enabled button and a faint tick on hover, instead of wiring each button by hand. The voice blips are softer (triangle wave, low-passed).
+- **Limit:** the agent cannot hear the result; the author checked it by ear.
+
